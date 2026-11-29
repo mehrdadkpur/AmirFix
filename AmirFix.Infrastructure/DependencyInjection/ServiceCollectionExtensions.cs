@@ -3,7 +3,6 @@ using AmirFix.Application.Common.Interfaces.Repositories;
 using AmirFix.Infrastructure.Persistence;
 using AmirFix.Infrastructure.Persistence.Repositories;
 using AmirFix.Infrastructure.Repositories;
-using Charbagh.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
