@@ -83,5 +83,17 @@ public class AmirFixDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmirFixDbContext).Assembly);
+
+        // Configure every decimal column explicitly to avoid SQL Server's
+        // implicit decimal(18, 2) mapping and silent precision loss.
+        foreach (var property in modelBuilder.Model.GetEntityTypes()
+                     .SelectMany(entityType => entityType.GetProperties())
+                     .Where(property =>
+                         (Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType) == typeof(decimal)))
+        {
+            var isQuantity = property.Name.Contains("Quantity", StringComparison.OrdinalIgnoreCase);
+            property.SetPrecision(18);
+            property.SetScale(isQuantity ? 3 : 2);
+        }
     }
 }
