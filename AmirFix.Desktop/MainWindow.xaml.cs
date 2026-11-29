@@ -22,12 +22,18 @@ public partial class MainWindow : Window
         PropertyNameCaseInsensitive = true
     };
 
+    private List<SalesCustomerLookup> _financeCustomers = [];
+    private List<LookupItem> _financeSuppliers = [];
+    private List<FinanceBalanceLookup> _financeReceivables = [];
+    private List<FinanceBalanceLookup> _financePayables = [];
+
     public MainWindow()
     {
         InitializeComponent();
         Loaded += MainWindow_Loaded;
         InvoiceDateInput.SelectedDate = DateTime.Today;
         SalesInvoiceDateInput.SelectedDate = DateTime.Today;
+        FinanceDateInput.SelectedDate = DateTime.Today;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -173,10 +179,11 @@ public partial class MainWindow : Window
             _ => "امیر فیکس"
         };
 
-        ShowPage(title, page == "dashboard", page == "purchases", page == "inventory", page == "sales");
+        ShowPage(title, page == "dashboard", page == "purchases", page == "inventory", page == "sales", page == "finance");
         if (page == "inventory") _ = LoadInventoryDataAsync();
         if (page == "purchases") _ = LoadPurchaseDataAsync();
         if (page == "sales") _ = LoadSalesDataAsync();
+        if (page == "finance") _ = LoadFinanceDataAsync();
     }
 
     private void QuickAction_Click(object sender, RoutedEventArgs e)
@@ -210,7 +217,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowPage(string title, bool isDashboard, bool isPurchases = false, bool isInventory = false, bool isSales = false)
+    private void ShowPage(string title, bool isDashboard, bool isPurchases = false, bool isInventory = false, bool isSales = false, bool isFinance = false)
     {
         PageTitle.Text = title;
         PageSubtitle.Text = isDashboard
@@ -223,7 +230,8 @@ public partial class MainWindow : Window
         PurchasePanel.Visibility = isPurchases ? Visibility.Visible : Visibility.Collapsed;
         InventoryPanel.Visibility = isInventory ? Visibility.Visible : Visibility.Collapsed;
         SalesPanel.Visibility = isSales ? Visibility.Visible : Visibility.Collapsed;
-        PlaceholderPanel.Visibility = isDashboard || isPurchases || isInventory || isSales ? Visibility.Collapsed : Visibility.Visible;
+        FinancePanel.Visibility = isFinance ? Visibility.Visible : Visibility.Collapsed;
+        PlaceholderPanel.Visibility = isDashboard || isPurchases || isInventory || isSales || isFinance ? Visibility.Collapsed : Visibility.Visible;
         PlaceholderTitle.Text = $"صفحه «{title}» در حال طراحی است";
     }
 
@@ -405,6 +413,182 @@ public partial class MainWindow : Window
         catch (Exception ex) { InventoryMessageText.Text = "دریافت گردش کالا ناموفق بود: " + ex.Message; }
     }
 
+
+    private async Task LoadFinanceDataAsync()
+    {
+        FinanceMessageText.Text = "در حال دریافت اطلاعات مالی...";
+        try
+        {
+            var customersTask = ApiClient.GetFromJsonAsync<List<SalesCustomerLookup>>("api/customers", JsonOptions);
+            var suppliersTask = ApiClient.GetFromJsonAsync<List<LookupItem>>("api/suppliers", JsonOptions);
+            var methodsTask = ApiClient.GetFromJsonAsync<List<PaymentMethodLookup>>("api/paymentmethods", JsonOptions);
+            var receivablesTask = ApiClient.GetFromJsonAsync<List<FinanceBalanceLookup>>("api/receivables", JsonOptions);
+            var payablesTask = ApiClient.GetFromJsonAsync<List<FinanceBalanceLookup>>("api/payables", JsonOptions);
+            var paymentsTask = ApiClient.GetFromJsonAsync<List<FinancePaymentLookup>>("api/payments", JsonOptions);
+            await Task.WhenAll(customersTask!, suppliersTask!, methodsTask!, receivablesTask!, payablesTask!, paymentsTask!);
+
+            _financeCustomers = (await customersTask ?? []).Where(x => x.IsActive).ToList();
+            _financeSuppliers = (await suppliersTask ?? []).Where(x => x.IsActive).ToList();
+            var methods = (await methodsTask ?? []).Where(x => x.IsActive).ToList();
+            _financeReceivables = await receivablesTask ?? [];
+            _financePayables = await payablesTask ?? [];
+
+            FinanceMethodCombo.ItemsSource = methods;
+            if (FinanceMethodCombo.SelectedIndex < 0 && methods.Count > 0)
+                FinanceMethodCombo.SelectedIndex = 0;
+
+            FinanceReceivableTotal.Text = ToPersianDigits(_financeReceivables.Sum(x => Math.Max(0, x.Amount - x.PaidAmount)).ToString("N0")) + " ریال";
+            FinancePayableTotal.Text = ToPersianDigits(_financePayables.Sum(x => Math.Max(0, x.Amount - x.PaidAmount)).ToString("N0")) + " ریال";
+
+            var customerNames = _financeCustomers.ToDictionary(x => x.Id, x => x.DisplayName);
+            var supplierNames = _financeSuppliers.ToDictionary(x => x.Id, x => x.DisplayName ?? "تأمین‌کننده");
+            var methodNames = methods.ToDictionary(x => x.Id, x => x.DisplayName);
+            FinancePaymentsGrid.ItemsSource = (await paymentsTask ?? [])
+                .OrderByDescending(x => x.PaymentDate)
+                .Select(x => new FinancePaymentRow
+                {
+                    DirectionTitle = x.Direction == 1 ? "دریافت از مشتری" : "پرداخت به تأمین‌کننده",
+                    PartyName = x.CustomerId is Guid customerId && customerNames.TryGetValue(customerId, out var customerName)
+                        ? customerName
+                        : x.SupplierId is Guid supplierId && supplierNames.TryGetValue(supplierId, out var supplierName)
+                            ? supplierName : "—",
+                    Amount = x.Amount,
+                    PaymentDate = x.PaymentDate,
+                    ReferenceNumber = x.ReferenceNumber,
+                    Description = x.Description,
+                    PaymentMethodName = methodNames.TryGetValue(x.PaymentMethodId, out var methodName) ? methodName : "—"
+                }).ToList();
+
+            RefreshFinancePartyOptions();
+            FinanceMessageText.Text = "اطلاعات دریافت‌ها، پرداخت‌ها و مانده حساب‌ها به‌روزرسانی شد.";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            FinanceMessageText.Text = "دریافت اطلاعات مالی ناموفق بود: " + ex.Message;
+        }
+    }
+
+    private void RefreshFinancePartyOptions()
+    {
+        if (FinanceDirectionCombo.SelectedIndex == 1)
+        {
+            FinancePartyLabel.Text = "تأمین‌کننده";
+            FinanceBalanceLabel.Text = "بدهی قابل تسویه";
+            FinancePartyCombo.ItemsSource = _financeSuppliers;
+            FinanceBalanceCombo.ItemsSource = null;
+        }
+        else
+        {
+            FinancePartyLabel.Text = "مشتری";
+            FinanceBalanceLabel.Text = "طلب قابل تسویه";
+            FinancePartyCombo.ItemsSource = _financeCustomers;
+            FinanceBalanceCombo.ItemsSource = null;
+        }
+
+        if (FinancePartyCombo.Items.Count > 0 && FinancePartyCombo.SelectedIndex < 0)
+            FinancePartyCombo.SelectedIndex = 0;
+        RefreshFinanceBalances();
+    }
+
+    private void RefreshFinanceBalances()
+    {
+        if (FinancePartyCombo.SelectedValue is not Guid partyId)
+        {
+            FinanceBalanceCombo.ItemsSource = null;
+            return;
+        }
+
+        var balances = FinanceDirectionCombo.SelectedIndex == 1
+            ? _financePayables.Where(x => x.SupplierId == partyId)
+            : _financeReceivables.Where(x => x.CustomerId == partyId);
+
+        FinanceBalanceCombo.ItemsSource = balances
+            .Where(x => x.Amount > x.PaidAmount)
+            .Select(x => new FinanceBalanceOption
+            {
+                Id = x.Id,
+                DisplayText = $"{x.Description ?? "مانده حساب"} · مانده: {ToPersianDigits((x.Amount - x.PaidAmount).ToString("N0"))} ریال"
+            }).ToList();
+
+        if (FinanceBalanceCombo.Items.Count > 0)
+            FinanceBalanceCombo.SelectedIndex = 0;
+    }
+
+    private void FinanceDirection_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FinancePartyCombo is null) return;
+        RefreshFinancePartyOptions();
+    }
+
+    private void FinanceParty_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FinanceBalanceCombo is null) return;
+        RefreshFinanceBalances();
+    }
+
+    private async void RefreshFinance_Click(object sender, RoutedEventArgs e)
+        => await LoadFinanceDataAsync();
+
+    private async void SaveFinancePayment_Click(object sender, RoutedEventArgs e)
+    {
+        var inbound = FinanceDirectionCombo.SelectedIndex == 0;
+        if (FinancePartyCombo.SelectedValue is not Guid partyId ||
+            FinanceBalanceCombo.SelectedValue is not Guid balanceId ||
+            FinanceMethodCombo.SelectedValue is not Guid methodId)
+        {
+            FinanceMessageText.Text = "طرف حساب، بدهی/طلب و روش پرداخت را انتخاب کنید.";
+            return;
+        }
+
+        if (!decimal.TryParse(FinanceAmountInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount) || amount <= 0)
+        {
+            FinanceMessageText.Text = "مبلغ باید عددی بزرگ‌تر از صفر باشد.";
+            return;
+        }
+
+        var selectedBalance = FinanceBalanceCombo.SelectedItem as FinanceBalanceOption;
+        var remaining = inbound
+            ? _financeReceivables.FirstOrDefault(x => x.Id == balanceId)?.Amount - _financeReceivables.FirstOrDefault(x => x.Id == balanceId)?.PaidAmount
+            : _financePayables.FirstOrDefault(x => x.Id == balanceId)?.Amount - _financePayables.FirstOrDefault(x => x.Id == balanceId)?.PaidAmount;
+        if (remaining is null || amount > remaining.Value)
+        {
+            FinanceMessageText.Text = "مبلغ واردشده از مانده قابل تسویه بیشتر است.";
+            return;
+        }
+
+        var answer = MessageBox.Show(
+            $"تراکنش به مبلغ {ToPersianDigits(amount.ToString("N0"))} ریال ثبت نهایی شود؟ پس از ثبت امکان ویرایش یا حذف وجود ندارد.",
+            "تأیید ثبت مالی", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        try
+        {
+            var payload = new
+            {
+                customerId = inbound ? partyId : (Guid?)null,
+                supplierId = inbound ? (Guid?)null : partyId,
+                amount,
+                paymentDate = FinanceDateInput.SelectedDate ?? DateTime.Today,
+                direction = inbound ? 1 : 2,
+                paymentMethodId = methodId,
+                referenceNumber = FinanceReferenceInput.Text,
+                description = FinanceDescriptionInput.Text,
+                receivableId = inbound ? balanceId : (Guid?)null,
+                payableId = inbound ? (Guid?)null : balanceId
+            };
+            using var response = await ApiClient.PostAsJsonAsync("api/payments", payload);
+            await EnsureSuccessAsync(response);
+            FinanceAmountInput.Clear();
+            FinanceReferenceInput.Clear();
+            FinanceDescriptionInput.Clear();
+            FinanceMessageText.Text = "تراکنش با موفقیت ثبت شد.";
+            await LoadFinanceDataAsync();
+        }
+        catch (Exception ex)
+        {
+            FinanceMessageText.Text = "ثبت تراکنش ناموفق بود: " + ex.Message;
+        }
+    }
 
     private async Task LoadSalesDataAsync()
     {
@@ -744,6 +928,53 @@ public partial class MainWindow : Window
         };
     }
 
+
+    private sealed class PaymentMethodLookup
+    {
+        public Guid Id { get; set; }
+        public string DisplayName { get; set; } = "—";
+        public bool IsActive { get; set; }
+    }
+
+    private sealed class FinanceBalanceLookup
+    {
+        public Guid Id { get; set; }
+        public Guid CustomerId { get; set; }
+        public Guid SupplierId { get; set; }
+        public decimal Amount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private sealed class FinanceBalanceOption
+    {
+        public Guid Id { get; set; }
+        public string DisplayText { get; set; } = "—";
+    }
+
+    private sealed class FinancePaymentLookup
+    {
+        public Guid Id { get; set; }
+        public Guid? CustomerId { get; set; }
+        public Guid? SupplierId { get; set; }
+        public decimal Amount { get; set; }
+        public DateTime PaymentDate { get; set; }
+        public int Direction { get; set; }
+        public Guid PaymentMethodId { get; set; }
+        public string? ReferenceNumber { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private sealed class FinancePaymentRow
+    {
+        public string DirectionTitle { get; set; } = "—";
+        public string PartyName { get; set; } = "—";
+        public decimal Amount { get; set; }
+        public DateTime PaymentDate { get; set; }
+        public string PaymentMethodName { get; set; } = "—";
+        public string? ReferenceNumber { get; set; }
+        public string? Description { get; set; }
+    }
 
     private sealed class SalesCustomerLookup
     {
