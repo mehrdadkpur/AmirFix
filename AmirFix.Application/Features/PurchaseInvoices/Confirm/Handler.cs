@@ -43,9 +43,7 @@ public sealed class ConfirmPurchaseInvoiceHandler
         if (invoice.Status != PurchaseInvoiceStatus.Draft)
             throw new InvalidOperationException("Only draft invoices can be confirmed.");
 
-        var lines = (await _items.GetAllAsync(cancellationToken))
-            .Where(item => item.PurchaseInvoiceId == invoice.Id)
-            .ToList();
+        var lines = await _items.GetByInvoiceIdAsync(invoice.Id, cancellationToken);
 
         if (lines.Count == 0)
             throw new InvalidOperationException("Invoice has no items.");
