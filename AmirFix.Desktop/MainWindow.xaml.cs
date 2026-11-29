@@ -36,6 +36,8 @@ public partial class MainWindow : Window
         InvoiceDateInput.SelectedDate = DateTime.Today;
         SalesInvoiceDateInput.SelectedDate = DateTime.Today;
         FinanceDateInput.SelectedDate = DateTime.Today;
+        FinanceExpenseDateInput.SelectedDate = DateTime.Today;
+        FinanceIncomeDateInput.SelectedDate = DateTime.Today;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -494,6 +496,7 @@ public partial class MainWindow : Window
 
             ApplyFinanceFilters();
             FinanceBalancesGrid.ItemsSource = _financeBalanceRows;
+            await LoadOperationalFinanceAsync();
             RefreshFinancePartyOptions();
             FinanceMessageText.Text = "اطلاعات دریافت‌ها، پرداخت‌ها و مانده حساب‌ها به‌روزرسانی شد.";
         }
@@ -527,6 +530,91 @@ public partial class MainWindow : Window
             .ToList();
 
         FinanceMessageText.Text = $"{ToPersianDigits(FinancePaymentsGrid.Items.Count)} تراکنش مطابق فیلتر نمایش داده شد.";
+    }
+
+    private async Task LoadOperationalFinanceAsync()
+    {
+        var expensesTask = ApiClient.GetFromJsonAsync<List<OperationalFinanceLookup>>("api/expenses", JsonOptions);
+        var incomesTask = ApiClient.GetFromJsonAsync<List<OperationalFinanceLookup>>("api/incomes", JsonOptions);
+        await Task.WhenAll(expensesTask!, incomesTask!);
+
+        var expenses = await expensesTask ?? [];
+        var incomes = await incomesTask ?? [];
+        FinanceExpenseTotal.Text = ToPersianDigits(expenses.Sum(x => x.Amount).ToString("N0")) + " ریال";
+        FinanceIncomeTotal.Text = ToPersianDigits(incomes.Sum(x => x.Amount).ToString("N0")) + " ریال";
+        FinanceNetTotal.Text = ToPersianDigits((incomes.Sum(x => x.Amount) - expenses.Sum(x => x.Amount)).ToString("N0")) + " ریال";
+
+        FinanceOperationalGrid.ItemsSource = expenses.Select(x => new OperationalFinanceRow
+        {
+            TypeTitle = "هزینه", Title = x.Title, Amount = x.Amount,
+            EntryDate = x.ExpenseDate, Description = x.Description
+        }).Concat(incomes.Select(x => new OperationalFinanceRow
+        {
+            TypeTitle = "درآمد متفرقه", Title = x.Title, Amount = x.Amount,
+            EntryDate = x.IncomeDate, Description = x.Description
+        })).OrderByDescending(x => x.EntryDate).ToList();
+    }
+
+    private async void RefreshOperationalFinance_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await LoadOperationalFinanceAsync();
+            FinanceMessageText.Text = "فهرست هزینه‌ها و درآمدها به‌روزرسانی شد.";
+        }
+        catch (Exception ex) { FinanceMessageText.Text = "دریافت هزینه‌ها و درآمدها ناموفق بود: " + ex.Message; }
+    }
+
+    private async void SaveFinanceExpense_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(FinanceExpenseTitleInput.Text) ||
+            !decimal.TryParse(FinanceExpenseAmountInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount) || amount <= 0)
+        {
+            FinanceMessageText.Text = "عنوان هزینه و مبلغ معتبرِ بزرگ‌تر از صفر را وارد کنید.";
+            return;
+        }
+        var answer = MessageBox.Show(
+            $"هزینه «{FinanceExpenseTitleInput.Text.Trim()}» به مبلغ {ToPersianDigits(amount.ToString("N0"))} ریال ثبت شود؟",
+            "تأیید ثبت هزینه", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+        try
+        {
+            var payload = new { title = FinanceExpenseTitleInput.Text.Trim(), amount,
+                expenseDate = FinanceExpenseDateInput.SelectedDate ?? DateTime.Today,
+                description = FinanceExpenseDescriptionInput.Text };
+            using var response = await ApiClient.PostAsJsonAsync("api/expenses", payload);
+            await EnsureSuccessAsync(response);
+            FinanceExpenseTitleInput.Clear(); FinanceExpenseAmountInput.Clear(); FinanceExpenseDescriptionInput.Clear();
+            await LoadOperationalFinanceAsync();
+            FinanceMessageText.Text = "هزینه با موفقیت ثبت شد.";
+        }
+        catch (Exception ex) { FinanceMessageText.Text = "ثبت هزینه ناموفق بود: " + ex.Message; }
+    }
+
+    private async void SaveFinanceIncome_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(FinanceIncomeTitleInput.Text) ||
+            !decimal.TryParse(FinanceIncomeAmountInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount) || amount <= 0)
+        {
+            FinanceMessageText.Text = "عنوان درآمد و مبلغ معتبرِ بزرگ‌تر از صفر را وارد کنید.";
+            return;
+        }
+        var answer = MessageBox.Show(
+            $"درآمد «{FinanceIncomeTitleInput.Text.Trim()}» به مبلغ {ToPersianDigits(amount.ToString("N0"))} ریال ثبت شود؟",
+            "تأیید ثبت درآمد", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+        try
+        {
+            var payload = new { title = FinanceIncomeTitleInput.Text.Trim(), amount,
+                incomeDate = FinanceIncomeDateInput.SelectedDate ?? DateTime.Today,
+                description = FinanceIncomeDescriptionInput.Text };
+            using var response = await ApiClient.PostAsJsonAsync("api/incomes", payload);
+            await EnsureSuccessAsync(response);
+            FinanceIncomeTitleInput.Clear(); FinanceIncomeAmountInput.Clear(); FinanceIncomeDescriptionInput.Clear();
+            await LoadOperationalFinanceAsync();
+            FinanceMessageText.Text = "درآمد متفرقه با موفقیت ثبت شد.";
+        }
+        catch (Exception ex) { FinanceMessageText.Text = "ثبت درآمد ناموفق بود: " + ex.Message; }
     }
 
     private void RefreshFinancePartyOptions()
@@ -1022,6 +1110,24 @@ public partial class MainWindow : Window
         public int Direction { get; set; }
         public Guid PaymentMethodId { get; set; }
         public string? ReferenceNumber { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private sealed class OperationalFinanceLookup
+    {
+        public string Title { get; set; } = "—";
+        public decimal Amount { get; set; }
+        public DateTime ExpenseDate { get; set; }
+        public DateTime IncomeDate { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private sealed class OperationalFinanceRow
+    {
+        public string TypeTitle { get; set; } = "—";
+        public string Title { get; set; } = "—";
+        public decimal Amount { get; set; }
+        public DateTime EntryDate { get; set; }
         public string? Description { get; set; }
     }
 
