@@ -7,14 +7,14 @@ namespace AmirFix.Application.Features.Stocks.SetMinimumQuantity;
 public sealed class SetStockMinimumQuantityHandler
     : IRequestHandler<SetStockMinimumQuantityCommand>
 {
-    private readonly IStockRepository _stocks;
+    private readonly IStockRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
 
     public SetStockMinimumQuantityHandler(
-        IStockRepository stocks,
+        IStockRepository repository,
         IUnitOfWork unitOfWork)
     {
-        _stocks = stocks;
+        _repository = repository;
         _unitOfWork = unitOfWork;
     }
 
@@ -22,10 +22,7 @@ public sealed class SetStockMinimumQuantityHandler
         SetStockMinimumQuantityCommand request,
         CancellationToken cancellationToken)
     {
-        if (request.MinimumQuantity < 0)
-            throw new ArgumentOutOfRangeException(nameof(request.MinimumQuantity));
-
-        var stock = await _stocks.GetByIdAsync(request.Id, cancellationToken)
+        var stock = await _repository.GetByIdAsync(request.Id, cancellationToken)
             ?? throw new KeyNotFoundException("Stock not found.");
 
         stock.SetMinimumQuantity(request.MinimumQuantity);
