@@ -1,4 +1,4 @@
-﻿public abstract class BaseEntity
+public abstract class BaseEntity
 {
     public Guid Id { get; protected set; }
 
@@ -8,6 +8,9 @@
 
     public void MarkAsCreated()
     {
+        if (Id == Guid.Empty)
+            Id = Guid.NewGuid();
+
         CreatedAt = DateTime.UtcNow;
     }
 
