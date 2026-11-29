@@ -471,6 +471,53 @@
                                     <DataGridTextColumn Header="مانده (ریال)" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="150"/>
                                 </DataGrid.Columns>
                             </DataGrid>
+                            <TextBlock Text="ثبت هزینه و درآمد متفرقه" FontSize="14" FontWeight="Bold" Foreground="#253247" Margin="0,18,0,8"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#FFF6F3" CornerRadius="10" Padding="13" Margin="0,0,6,0">
+                                    <StackPanel>
+                                        <TextBlock Text="ثبت هزینه" FontWeight="Bold" Foreground="#A34D3E" Margin="0,0,0,8"/>
+                                        <TextBox x:Name="FinanceExpenseTitleInput" Height="32" Padding="7,4" ToolTip="عنوان هزینه"/>
+                                        <Grid Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <TextBox x:Name="FinanceExpenseAmountInput" Grid.Column="0" Height="32" Padding="7,4" Margin="0,0,4,0" ToolTip="مبلغ (ریال)"/>
+                                            <DatePicker x:Name="FinanceExpenseDateInput" Grid.Column="1" Height="32" Margin="4,0,0,0"/>
+                                        </Grid>
+                                        <TextBox x:Name="FinanceExpenseDescriptionInput" Height="32" Padding="7,4" Margin="0,7,0,0" ToolTip="توضیحات (اختیاری)"/>
+                                        <Button Content="ثبت هزینه" HorizontalAlignment="Right" Padding="18,7" Margin="0,8,0,0" Background="#A34D3E" Foreground="White" Click="SaveFinanceExpense_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#F0F8F4" CornerRadius="10" Padding="13" Margin="6,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="ثبت درآمد متفرقه" FontWeight="Bold" Foreground="#236B4D" Margin="0,0,0,8"/>
+                                        <TextBox x:Name="FinanceIncomeTitleInput" Height="32" Padding="7,4" ToolTip="عنوان درآمد"/>
+                                        <Grid Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <TextBox x:Name="FinanceIncomeAmountInput" Grid.Column="0" Height="32" Padding="7,4" Margin="0,0,4,0" ToolTip="مبلغ (ریال)"/>
+                                            <DatePicker x:Name="FinanceIncomeDateInput" Grid.Column="1" Height="32" Margin="4,0,0,0"/>
+                                        </Grid>
+                                        <TextBox x:Name="FinanceIncomeDescriptionInput" Height="32" Padding="7,4" Margin="0,7,0,0" ToolTip="توضیحات (اختیاری)"/>
+                                        <Button Content="ثبت درآمد" HorizontalAlignment="Right" Padding="18,7" Margin="0,8,0,0" Background="#25835F" Foreground="White" Click="SaveFinanceIncome_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#F0F8F4" CornerRadius="8" Padding="10" Margin="0,0,5,0"><StackPanel><TextBlock Text="جمع درآمد متفرقه" FontSize="10" Foreground="#39765C"/><TextBlock x:Name="FinanceIncomeTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#236B4D" Margin="0,4,0,0"/></StackPanel></Border>
+                                <Border Grid.Column="1" Background="#FFF6F3" CornerRadius="8" Padding="10" Margin="5,0"><StackPanel><TextBlock Text="جمع هزینه‌ها" FontSize="10" Foreground="#A34D3E"/><TextBlock x:Name="FinanceExpenseTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#A34D3E" Margin="0,4,0,0"/></StackPanel></Border>
+                                <Border Grid.Column="2" Background="#F3F5FA" CornerRadius="8" Padding="10" Margin="5,0,0,0"><StackPanel><TextBlock Text="خالص درآمد متفرقه" FontSize="10" Foreground="#536174"/><TextBlock x:Name="FinanceNetTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#253247" Margin="0,4,0,0"/></StackPanel></Border>
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="سوابق هزینه و درآمد متفرقه" FontSize="13" FontWeight="Bold" Foreground="#253247" VerticalAlignment="Center"/>
+                                <Button Content="به‌روزرسانی" HorizontalAlignment="Left" Padding="12,5" Click="RefreshOperationalFinance_Click"/>
+                            </Grid>
+                            <DataGrid x:Name="FinanceOperationalGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="32" MaxHeight="220" Margin="0,0,0,12">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="نوع" Binding="{Binding TypeTitle}" Width="120"/>
+                                    <DataGridTextColumn Header="عنوان" Binding="{Binding Title}" Width="*"/>
+                                    <DataGridTextColumn Header="مبلغ (ریال)" Binding="{Binding Amount, StringFormat=N0}" Width="150"/>
+                                    <DataGridTextColumn Header="تاریخ" Binding="{Binding EntryDate, StringFormat=yyyy/MM/dd}" Width="120"/>
+                                    <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" Width="2*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
                             <Grid Margin="0,18,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#F0F8F4" CornerRadius="10" Padding="12" Margin="0,0,6,0">
