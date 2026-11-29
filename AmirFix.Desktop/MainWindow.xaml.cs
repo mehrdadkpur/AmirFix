@@ -469,15 +469,18 @@ public partial class MainWindow : Window
             SalesItemsGrid.ItemsSource = null;
             AddSalesItemPanel.Visibility = Visibility.Collapsed;
             ConfirmSalesButton.IsEnabled = false;
+            CancelSalesButton.IsEnabled = false;
             return;
         }
         SalesSelectedInvoiceInfo.Text = $"فاکتور {invoice.InvoiceNumber} · {invoice.StatusTitle} · مبلغ {ToPersianDigits(invoice.TotalAmount.ToString("N0"))}";
         AddSalesItemPanel.Visibility = invoice.Status == 1 ? Visibility.Visible : Visibility.Collapsed;
         ConfirmSalesButton.IsEnabled = false;
+        CancelSalesButton.IsEnabled = invoice.Status == 1;
         try
         {
             await RefreshSelectedSalesInvoiceAsync(invoice);
             ConfirmSalesButton.IsEnabled = invoice.Status == 1 && SalesItemsGrid.Items.Count > 0;
+            CancelSalesButton.IsEnabled = invoice.Status == 1;
         }
         catch (Exception ex) { SalesMessageText.Text = "دریافت اقلام فاکتور ناموفق بود: " + ex.Message; }
     }
@@ -505,6 +508,7 @@ public partial class MainWindow : Window
             SalesMessageText.Text = "قلم به فاکتور فروش اضافه شد.";
             await RefreshSelectedSalesInvoiceAsync(invoice);
             ConfirmSalesButton.IsEnabled = SalesItemsGrid.Items.Count > 0;
+            CancelSalesButton.IsEnabled = true;
         }
         catch (Exception ex) { SalesMessageText.Text = "افزودن قلم ناموفق بود: " + ex.Message; }
     }
@@ -529,6 +533,27 @@ public partial class MainWindow : Window
             await LoadSalesDataAsync();
         }
         catch (Exception ex) { SalesMessageText.Text = "تأیید فاکتور ناموفق بود: " + ex.Message; }
+    }
+
+
+    private async void CancelSales_Click(object sender, RoutedEventArgs e)
+    {
+        if (SalesInvoicesGrid.SelectedItem is not SalesInvoiceSummary invoice || invoice.Status != 1)
+            return;
+
+        var answer = MessageBox.Show(
+            "فاکتور پیش‌نویس لغو شود؟ پس از لغو امکان ویرایش آن وجود ندارد.",
+            "لغو فاکتور فروش", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+
+        try
+        {
+            using var response = await ApiClient.PostAsync("api/sales-invoices/" + invoice.Id + "/cancel", null);
+            await EnsureSuccessAsync(response);
+            SalesMessageText.Text = "فاکتور پیش‌نویس لغو شد.";
+            await LoadSalesDataAsync();
+        }
+        catch (Exception ex) { SalesMessageText.Text = "لغو فاکتور ناموفق بود: " + ex.Message; }
     }
 
     private async Task RefreshSelectedSalesInvoiceAsync(SalesInvoiceSummary invoice)
