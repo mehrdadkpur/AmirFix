@@ -1,19 +1,23 @@
-﻿using AmirFix.Application.Abstractions.Persistence;
+using AmirFix.Application.Abstractions.Persistence;
 using AmirFix.Application.Common.Interfaces.Repositories;
 using AmirFix.Infrastructure.Persistence;
 using AmirFix.Infrastructure.Persistence.Repositories;
-using AmirFix.Infrastructure.Repositories;
-using Charbagh.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
 namespace AmirFix.Infrastructure.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        services.AddDbContext<AmirFixDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+        services.AddDbContext<AmirFixDbContext>(options =>
+            options.UseSqlServer(
+                configuration.GetConnectionString("DefaultConnection")));
+
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
@@ -51,6 +55,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IIncomeRepository, IncomeRepository>();
         services.AddScoped<IFinancialTransactionRepository, FinancialTransactionRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
         return services;
     }
 }
