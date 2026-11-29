@@ -242,6 +242,155 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private List<InventoryStockSummary> _inventoryStocks = [];
+
+    private async Task LoadInventoryDataAsync()
+    {
+        InventoryMessageText.Text = "در حال دریافت موجودی و فهرست‌ها...";
+        try
+        {
+            var warehousesTask = ApiClient.GetFromJsonAsync<List<LookupItem>>("api/warehouses", JsonOptions);
+            var productsTask = ApiClient.GetFromJsonAsync<List<ProductSummary>>("api/products", JsonOptions);
+            var stocksTask = ApiClient.GetFromJsonAsync<List<InventoryStockSummary>>("api/stocks", JsonOptions);
+            await Task.WhenAll(warehousesTask!, productsTask!, stocksTask!);
+            var warehouses = await warehousesTask ?? [];
+            var products = await productsTask ?? [];
+            _inventoryStocks = await stocksTask ?? [];
+            InventoryWarehouseFilter.ItemsSource = warehouses;
+            InventoryProductFilter.ItemsSource = products;
+            TransferSourceWarehouse.ItemsSource = warehouses.Where(x => x.IsActive).ToList();
+            TransferDestinationWarehouse.ItemsSource = warehouses.Where(x => x.IsActive).ToList();
+            TransferProductCombo.ItemsSource = products.Where(x => x.IsActive).ToList();
+            if (TransferSourceWarehouse.SelectedIndex < 0 && TransferSourceWarehouse.Items.Count > 0) TransferSourceWarehouse.SelectedIndex = 0;
+            if (TransferDestinationWarehouse.SelectedIndex < 0 && TransferDestinationWarehouse.Items.Count > 1) TransferDestinationWarehouse.SelectedIndex = 1;
+            if (TransferProductCombo.SelectedIndex < 0 && TransferProductCombo.Items.Count > 0) TransferProductCombo.SelectedIndex = 0;
+            var warehouseNames = warehouses.ToDictionary(x => x.Id, x => x.DisplayName ?? "—");
+            var productMap = products.ToDictionary(x => x.Id);
+            foreach (var stock in _inventoryStocks)
+            {
+                stock.WarehouseName = warehouseNames.GetValueOrDefault(stock.WarehouseId, "—");
+                if (productMap.TryGetValue(stock.ProductId, out var product))
+                {
+                    stock.ProductName = product.Name ?? "—";
+                    stock.ProductCode = product.Code ?? "—";
+                }
+            }
+            ApplyInventoryFilter();
+            InventoryMessageText.Text = "موجودی و فهرست کالاها و انبارها دریافت شد.";
+        }
+        catch (Exception ex) { InventoryMessageText.Text = "دریافت اطلاعات انبار ناموفق بود: " + ex.Message; }
+    }
+
+    private void ApplyInventoryFilter()
+    {
+        var rows = _inventoryStocks.AsEnumerable();
+        if (InventoryWarehouseFilter.SelectedValue is Guid warehouseId) rows = rows.Where(x => x.WarehouseId == warehouseId);
+        if (InventoryProductFilter.SelectedValue is Guid productId) rows = rows.Where(x => x.ProductId == productId);
+        if (BelowMinimumCheck.IsChecked == true) rows = rows.Where(x => x.Quantity <= x.MinimumQuantity);
+        InventoryStocksGrid.ItemsSource = rows.OrderBy(x => x.WarehouseName).ThenBy(x => x.ProductName).ToList();
+    }
+
+    private void InventoryFilter_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
+    private void InventoryFilter_Changed(object sender, RoutedEventArgs e) { }
+    private void ApplyInventoryFilters_Click(object sender, RoutedEventArgs e) => ApplyInventoryFilter();
+    private async void RefreshInventory_Click(object sender, RoutedEventArgs e) => await LoadInventoryDataAsync();
+
+    private void InventoryStocksGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (InventoryStocksGrid.SelectedItem is not InventoryStockSummary stock)
+        {
+            SelectedStockText.Text = "یک ردیف از موجودی را انتخاب کنید.";
+            MinimumQuantityInput.Clear();
+            return;
+        }
+        SelectedStockText.Text = stock.ProductName + " · " + stock.WarehouseName + " · موجودی فعلی: " + ToPersianDigits(stock.Quantity.ToString("N3"));
+        MinimumQuantityInput.Text = stock.MinimumQuantity.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private async void ApplyStockAdjustment_Click(object sender, RoutedEventArgs e)
+    {
+        if (InventoryStocksGrid.SelectedItem is not InventoryStockSummary stock ||
+            !decimal.TryParse(AdjustmentQuantityInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var quantity) || quantity <= 0)
+        {
+            InventoryMessageText.Text = "یک ردیف موجودی انتخاب و مقدار مثبت وارد کنید.";
+            return;
+        }
+        try
+        {
+            var payload = new { warehouseId = stock.WarehouseId, productId = stock.ProductId, quantity, isIncrease = AdjustmentTypeCombo.SelectedIndex == 0, reason = AdjustmentReasonInput.Text };
+            using var response = await ApiClient.PostAsJsonAsync("api/stock-adjustments", payload);
+            await EnsureSuccessAsync(response);
+            InventoryMessageText.Text = "اصلاح موجودی ثبت شد و گردش انبار ایجاد شد.";
+            AdjustmentReasonInput.Clear();
+            await LoadInventoryDataAsync();
+        }
+        catch (Exception ex) { InventoryMessageText.Text = "ثبت اصلاح موجودی ناموفق بود: " + ex.Message; }
+    }
+
+    private async void SaveMinimumQuantity_Click(object sender, RoutedEventArgs e)
+    {
+        if (InventoryStocksGrid.SelectedItem is not InventoryStockSummary stock ||
+            !decimal.TryParse(MinimumQuantityInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var minimum) || minimum < 0)
+        {
+            InventoryMessageText.Text = "یک ردیف موجودی انتخاب و حداقل موجودی معتبر وارد کنید.";
+            return;
+        }
+        try
+        {
+            using var response = await ApiClient.PutAsJsonAsync("api/stocks/" + stock.Id + "/minimum-quantity", new { minimumQuantity = minimum });
+            await EnsureSuccessAsync(response);
+            InventoryMessageText.Text = "حداقل موجودی بروزرسانی شد.";
+            await LoadInventoryDataAsync();
+        }
+        catch (Exception ex) { InventoryMessageText.Text = "ذخیره حداقل موجودی ناموفق بود: " + ex.Message; }
+    }
+
+    private async void CreateStockTransfer_Click(object sender, RoutedEventArgs e)
+    {
+        if (TransferSourceWarehouse.SelectedValue is not Guid sourceId ||
+            TransferDestinationWarehouse.SelectedValue is not Guid destinationId ||
+            TransferProductCombo.SelectedValue is not Guid productId || sourceId == destinationId ||
+            !decimal.TryParse(TransferQuantityInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var quantity) || quantity <= 0)
+        {
+            InventoryMessageText.Text = "انبار مبدأ و مقصد متفاوت، کالا و مقدار انتقال معتبر را انتخاب کنید.";
+            return;
+        }
+        try
+        {
+            var payload = new { sourceWarehouseId = sourceId, destinationWarehouseId = destinationId, productId, quantity, description = TransferDescriptionInput.Text };
+            using var response = await ApiClient.PostAsJsonAsync("api/stock-transfers", payload);
+            await EnsureSuccessAsync(response);
+            InventoryMessageText.Text = "انتقال بین انبارها با موفقیت ثبت شد.";
+            TransferDescriptionInput.Clear();
+            await LoadInventoryDataAsync();
+            await LoadInventoryTransactionsAsync();
+        }
+        catch (Exception ex) { InventoryMessageText.Text = "ثبت انتقال ناموفق بود: " + ex.Message; }
+    }
+
+    private async void LoadInventoryTransactions_Click(object sender, RoutedEventArgs e) => await LoadInventoryTransactionsAsync();
+
+    private async Task LoadInventoryTransactionsAsync()
+    {
+        try
+        {
+            var transactions = await ApiClient.GetFromJsonAsync<List<InventoryTransactionSummary>>("api/inventory-transactions/report", JsonOptions) ?? [];
+            var warehouses = await ApiClient.GetFromJsonAsync<List<LookupItem>>("api/warehouses", JsonOptions) ?? [];
+            var products = await ApiClient.GetFromJsonAsync<List<ProductSummary>>("api/products", JsonOptions) ?? [];
+            var warehouseNames = warehouses.ToDictionary(x => x.Id, x => x.DisplayName ?? "—");
+            var productMap = products.ToDictionary(x => x.Id);
+            foreach (var transaction in transactions)
+            {
+                transaction.WarehouseName = warehouseNames.GetValueOrDefault(transaction.WarehouseId, "—");
+                if (productMap.TryGetValue(transaction.ProductId, out var product)) transaction.ProductName = product.Name ?? "—";
+            }
+            InventoryTransactionsGrid.ItemsSource = transactions;
+            InventoryMessageText.Text = ToPersianDigits(transactions.Count) + " رکورد گردش کالا دریافت شد.";
+        }
+        catch (Exception ex) { InventoryMessageText.Text = "دریافت گردش کالا ناموفق بود: " + ex.Message; }
+    }
+
     private async void RefreshPurchases_Click(object sender, RoutedEventArgs e) => await LoadPurchaseDataAsync();
 
     private async void CreatePurchaseInvoice_Click(object sender, RoutedEventArgs e)
