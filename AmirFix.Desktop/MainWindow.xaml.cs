@@ -571,6 +571,25 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void LoadFinancialDashboard_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var query = new List<string>();
+            if (CashFlowFromDate.SelectedDate is DateTime from)
+                query.Add("fromDate=" + Uri.EscapeDataString(from.ToString("yyyy-MM-dd")));
+            if (CashFlowToDate.SelectedDate is DateTime to)
+                query.Add("toDate=" + Uri.EscapeDataString(to.ToString("yyyy-MM-dd")));
+            var url = "api/financial-reports/dashboard" + (query.Count == 0 ? "" : "?" + string.Join("&", query));
+            var dashboard = await ApiClient.GetFromJsonAsync<FinancialDashboardLookup>(url, JsonOptions)
+                ?? throw new InvalidOperationException("داشبورد مالی دریافت نشد.");
+            FinanceDashboardCashText.Text = ToPersianDigits(dashboard.CashFlow.NetCashFlow.ToString("N0")) + " ریال";
+            FinanceDashboardProfitText.Text = ToPersianDigits(dashboard.ProfitLoss.OperatingResultBeforeCostOfGoods.ToString("N0")) + " ریال";
+            FinanceDashboardOverdueText.Text = ToPersianDigits((dashboard.Due.OverdueReceivable + dashboard.Due.OverduePayable).ToString("N0")) + " ریال";
+        }
+        catch (Exception ex) { FinanceDashboardCashText.Text = "خطا: " + ex.Message; }
+    }
+
     private async void LoadProfitLossReport_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -1214,6 +1233,13 @@ public partial class MainWindow : Window
         public string Direction { get; set; } = "—";
         public decimal Amount { get; set; }
         public string? Description { get; set; }
+    }
+
+    private sealed class FinancialDashboardLookup
+    {
+        public CashFlowReportLookup CashFlow { get; set; } = new();
+        public ProfitLossReportLookup ProfitLoss { get; set; } = new();
+        public DueReportLookup Due { get; set; } = new();
     }
 
     private sealed class ProfitLossReportLookup
