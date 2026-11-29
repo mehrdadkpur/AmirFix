@@ -7,17 +7,17 @@ namespace AmirFix.Application.Features.InventoryTransactions.GetById;
 public sealed class GetInventoryTransactionByIdHandler
     : IRequestHandler<GetInventoryTransactionByIdQuery, InventoryTransaction?>
 {
-    private readonly IInventoryTransactionRepository _transactions;
+    private readonly IInventoryTransactionRepository _repository;
 
-    public GetInventoryTransactionByIdHandler(IInventoryTransactionRepository transactions)
+    public GetInventoryTransactionByIdHandler(IInventoryTransactionRepository repository)
     {
-        _transactions = transactions;
+        _repository = repository;
     }
 
     public Task<InventoryTransaction?> Handle(
         GetInventoryTransactionByIdQuery request,
         CancellationToken cancellationToken)
     {
-        return _transactions.GetByIdAsync(request.Id, cancellationToken);
+        return _repository.GetByIdAsync(request.Id, cancellationToken);
     }
 }
