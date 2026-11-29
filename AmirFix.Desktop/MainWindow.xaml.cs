@@ -42,14 +42,20 @@ public partial class MainWindow : Window
             var customersTask = ApiClient.GetFromJsonAsync<List<CustomerSummary>>(
                 "api/customers", JsonOptions);
             var stocksTask = ApiClient.GetFromJsonAsync<List<StockSummary>>(
-                "api/stocks/report?belowMinimumOnly=true", JsonOptions);
+                "api/stocks", JsonOptions);
+            var productsTask = ApiClient.GetFromJsonAsync<List<ProductSummary>>(
+                "api/products", JsonOptions);
             var repairsTask = ApiClient.GetFromJsonAsync<List<RepairSummary>>(
                 "api/repair-orders", JsonOptions);
 
-            await Task.WhenAll(customersTask!, stocksTask!, repairsTask!);
+            await Task.WhenAll(customersTask!, stocksTask!, productsTask!, repairsTask!);
 
             var customers = await customersTask ?? [];
-            var lowStocks = await stocksTask ?? [];
+            var allStocks = await stocksTask ?? [];
+            var products = await productsTask ?? [];
+            var lowStocks = allStocks
+                .Where(x => x.Quantity <= x.MinimumQuantity)
+                .ToList();
             var repairs = await repairsTask ?? [];
 
             var activeRepairs = repairs
@@ -59,7 +65,7 @@ public partial class MainWindow : Window
             ActiveRepairsValue.Text = ToPersianDigits(activeRepairs.Count);
             CustomersValue.Text = ToPersianDigits(customers.Count);
             StockQuantityValue.Text = ToPersianDigits(
-                lowStocks.Sum(x => x.Quantity).ToString("N0"));
+                allStocks.Sum(x => x.Quantity).ToString("N0"));
 
             WaitingRepairsValue.Text = ToPersianDigits(
                 activeRepairs.Count(x => x.Status is 1 or 2 or 3));
@@ -68,7 +74,7 @@ public partial class MainWindow : Window
             ReadyRepairsValue.Text = ToPersianDigits(
                 activeRepairs.Count(x => x.Status == 6));
 
-            PopulateLowStockRows(lowStocks);
+            PopulateLowStockRows(lowStocks, products);
 
             ApiStatusText.Text = "● اتصال به API برقرار است";
             ApiStatusText.Foreground = Brushes.SeaGreen;
@@ -94,7 +100,9 @@ public partial class MainWindow : Window
         MessageBox.Show(message, "اتصال به سرور", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private void PopulateLowStockRows(IReadOnlyList<StockSummary> stocks)
+    private void PopulateLowStockRows(
+        IReadOnlyList<StockSummary> stocks,
+        IReadOnlyList<ProductSummary> products)
     {
         var rows = stocks.Take(3).ToList();
         var targets = new[]
@@ -109,8 +117,9 @@ public partial class MainWindow : Window
             if (i < rows.Count)
             {
                 var item = rows[i];
-                targets[i].Item1.Text = item.Product?.Name ?? "کالای بدون نام";
-                targets[i].Item2.Text = item.Product?.Code ?? "—";
+                var product = products.FirstOrDefault(x => x.Id == item.ProductId);
+                targets[i].Item1.Text = product?.Name ?? "کالای بدون نام";
+                targets[i].Item2.Text = product?.Code ?? "—";
                 targets[i].Item3.Text = ToPersianDigits(item.Quantity.ToString("N0")) + " عدد";
                 targets[i].Item4.Text = ToPersianDigits(item.MinimumQuantity.ToString("N0")) + " عدد";
             }
@@ -187,13 +196,14 @@ public partial class MainWindow : Window
 
     private sealed class StockSummary
     {
+        public Guid ProductId { get; set; }
         public decimal Quantity { get; set; }
         public decimal MinimumQuantity { get; set; }
-        public ProductSummary? Product { get; set; }
     }
 
     private sealed class ProductSummary
     {
+        public Guid Id { get; set; }
         public string? Name { get; set; }
         public string? Code { get; set; }
     }
