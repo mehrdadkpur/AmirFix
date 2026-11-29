@@ -1,6 +1,34 @@
-﻿using AmirFix.Application.Abstractions.Persistence;
+using AmirFix.Application.Abstractions.Persistence;
 using AmirFix.Application.Common.Interfaces.Repositories;
 using MediatR;
+
 namespace AmirFix.Application.Features.Stocks.SetMinimumQuantity;
 
-public sealed class SetStockMinimumQuantityHandler : IRequestHandler<SetStockMinimumQuantityCommand> { private readonly IStockRepository _r; private readonly IUnitOfWork _u; public SetStockMinimumQuantityHandler(IStockRepository r, IUnitOfWork u) { _r = r; _u = u; } public async Task Handle(SetStockMinimumQuantityCommand x, CancellationToken ct) { if (x.MinimumQuantity < 0) throw new ArgumentOutOfRangeException(nameof(x.MinimumQuantity)); var e = await _r.GetByIdAsync(x.Id, ct) ?? throw new KeyNotFoundException("Stock not found."); await _u.SaveChangesAsync(ct); } }
+public sealed class SetStockMinimumQuantityHandler
+    : IRequestHandler<SetStockMinimumQuantityCommand>
+{
+    private readonly IStockRepository _stocks;
+    private readonly IUnitOfWork _unitOfWork;
+
+    public SetStockMinimumQuantityHandler(
+        IStockRepository stocks,
+        IUnitOfWork unitOfWork)
+    {
+        _stocks = stocks;
+        _unitOfWork = unitOfWork;
+    }
+
+    public async Task Handle(
+        SetStockMinimumQuantityCommand request,
+        CancellationToken cancellationToken)
+    {
+        if (request.MinimumQuantity < 0)
+            throw new ArgumentOutOfRangeException(nameof(request.MinimumQuantity));
+
+        var stock = await _stocks.GetByIdAsync(request.Id, cancellationToken)
+            ?? throw new KeyNotFoundException("Stock not found.");
+
+        stock.SetMinimumQuantity(request.MinimumQuantity);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+}
