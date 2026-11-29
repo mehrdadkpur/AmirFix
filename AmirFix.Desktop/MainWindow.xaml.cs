@@ -26,6 +26,8 @@ public partial class MainWindow : Window
     private List<LookupItem> _financeSuppliers = [];
     private List<FinanceBalanceLookup> _financeReceivables = [];
     private List<FinanceBalanceLookup> _financePayables = [];
+    private List<FinancePaymentRow> _financePaymentRows = [];
+    private List<FinanceBalanceRow> _financeBalanceRows = [];
 
     public MainWindow()
     {
@@ -443,10 +445,11 @@ public partial class MainWindow : Window
             var customerNames = _financeCustomers.ToDictionary(x => x.Id, x => x.DisplayName);
             var supplierNames = _financeSuppliers.ToDictionary(x => x.Id, x => x.DisplayName ?? "تأمین‌کننده");
             var methodNames = methods.ToDictionary(x => x.Id, x => x.DisplayName);
-            FinancePaymentsGrid.ItemsSource = (await paymentsTask ?? [])
+            _financePaymentRows = (await paymentsTask ?? [])
                 .OrderByDescending(x => x.PaymentDate)
                 .Select(x => new FinancePaymentRow
                 {
+                    Direction = x.Direction,
                     DirectionTitle = x.Direction == 1 ? "دریافت از مشتری" : "پرداخت به تأمین‌کننده",
                     PartyName = x.CustomerId is Guid customerId && customerNames.TryGetValue(customerId, out var customerName)
                         ? customerName
@@ -459,6 +462,29 @@ public partial class MainWindow : Window
                     PaymentMethodName = methodNames.TryGetValue(x.PaymentMethodId, out var methodName) ? methodName : "—"
                 }).ToList();
 
+            _financeBalanceRows = _financeReceivables
+                .Where(x => x.Amount > x.PaidAmount)
+                .Select(x => new FinanceBalanceRow
+                {
+                    PartyType = "مشتری",
+                    PartyName = customerNames.GetValueOrDefault(x.CustomerId, "—"),
+                    OriginalAmount = x.Amount,
+                    PaidAmount = x.PaidAmount,
+                    RemainingAmount = x.Amount - x.PaidAmount
+                })
+                .Concat(_financePayables.Where(x => x.Amount > x.PaidAmount).Select(x => new FinanceBalanceRow
+                {
+                    PartyType = "تأمین‌کننده",
+                    PartyName = supplierNames.GetValueOrDefault(x.SupplierId, "—"),
+                    OriginalAmount = x.Amount,
+                    PaidAmount = x.PaidAmount,
+                    RemainingAmount = x.Amount - x.PaidAmount
+                }))
+                .OrderByDescending(x => x.RemainingAmount)
+                .ToList();
+
+            ApplyFinanceFilters();
+            FinanceBalancesGrid.ItemsSource = _financeBalanceRows;
             RefreshFinancePartyOptions();
             FinanceMessageText.Text = "اطلاعات دریافت‌ها، پرداخت‌ها و مانده حساب‌ها به‌روزرسانی شد.";
         }
@@ -466,6 +492,32 @@ public partial class MainWindow : Window
         {
             FinanceMessageText.Text = "دریافت اطلاعات مالی ناموفق بود: " + ex.Message;
         }
+    }
+
+    private void ApplyFinanceFilters_Click(object sender, RoutedEventArgs e)
+    {
+        ApplyFinanceFilters();
+    }
+
+    private void ApplyFinanceFilters()
+    {
+        var from = FinanceFromDateFilter?.SelectedDate?.Date;
+        var to = FinanceToDateFilter?.SelectedDate?.Date;
+        if (from.HasValue && to.HasValue && from.Value > to.Value)
+        {
+            FinanceMessageText.Text = "تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.";
+            return;
+        }
+
+        var direction = FinanceHistoryDirectionFilter?.SelectedIndex ?? 0;
+        FinancePaymentsGrid.ItemsSource = _financePaymentRows
+            .Where(x => !from.HasValue || x.PaymentDate.Date >= from.Value)
+            .Where(x => !to.HasValue || x.PaymentDate.Date <= to.Value)
+            .Where(x => direction == 0 || x.Direction == direction)
+            .OrderByDescending(x => x.PaymentDate)
+            .ToList();
+
+        FinanceMessageText.Text = $"{ToPersianDigits(FinancePaymentsGrid.Items.Count)} تراکنش مطابق فیلتر نمایش داده شد.";
     }
 
     private void RefreshFinancePartyOptions()
@@ -964,9 +1016,18 @@ public partial class MainWindow : Window
         public string? Description { get; set; }
     }
 
+    private sealed class FinanceBalanceRow
+    {
+        public string PartyType { get; set; } = "—";
+        public string PartyName { get; set; } = "—";
+        public decimal OriginalAmount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public decimal RemainingAmount { get; set; }
+    }
+
     private sealed class FinancePaymentRow
     {
-        public string DirectionTitle { get; set; } = "—";
+        public int Direction { get; set; }\n        public string DirectionTitle { get; set; } = "—";
         public string PartyName { get; set; } = "—";
         public decimal Amount { get; set; }
         public DateTime PaymentDate { get; set; }
