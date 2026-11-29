@@ -79,6 +79,12 @@ public partial class MainWindow : Window
             ApiStatusText.Text = "● اتصال به API برقرار است";
             ApiStatusText.Foreground = Brushes.SeaGreen;
         }
+        catch (HttpRequestException ex) when (ex.StatusCode.HasValue)
+        {
+            SetApiUnavailable(
+                $"API پاسخ داده اما خطای سمت سرور دریافت شد (HTTP {(int)ex.StatusCode.Value}). " +
+                "وضعیت اتصال SQL Server و اجرای Migrationهای دیتابیس را بررسی کنید.");
+        }
         catch (HttpRequestException)
         {
             SetApiUnavailable("ارتباط با API برقرار نشد؛ مطمئن شوید پروژه AmirFix.Api در حال اجراست.");
