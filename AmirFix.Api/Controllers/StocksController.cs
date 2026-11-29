@@ -20,17 +20,15 @@ public sealed class StocksController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var stocks = await _sender.Send(new GetAllStocksQuery(), cancellationToken);
-        return Ok(stocks);
+        var result = await _sender.Send(new GetAllStocksQuery(), cancellationToken);
+        return Ok(result);
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(
-        Guid id,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var stock = await _sender.Send(new GetStockByIdQuery(id), cancellationToken);
-        return stock is null ? NotFound() : Ok(stock);
+        var result = await _sender.Send(new GetStockByIdQuery(id), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
     }
 
     [HttpPut("{id:guid}/minimum-quantity")]
