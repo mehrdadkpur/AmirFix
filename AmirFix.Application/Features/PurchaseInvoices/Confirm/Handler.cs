@@ -37,14 +37,11 @@ public sealed class ConfirmPurchaseInvoiceHandler
         ConfirmPurchaseInvoiceCommand request,
         CancellationToken cancellationToken)
     {
-        var invoice = await _invoices.GetByIdAsync(
-            request.Id,
-            cancellationToken)
+        var invoice = await _invoices.GetByIdAsync(request.Id, cancellationToken)
             ?? throw new KeyNotFoundException("Purchase invoice not found.");
 
         if (invoice.Status != PurchaseInvoiceStatus.Draft)
-            throw new InvalidOperationException(
-                "Only draft invoices can be confirmed.");
+            throw new InvalidOperationException("Only draft invoices can be confirmed.");
 
         var lines = (await _items.GetAllAsync(cancellationToken))
             .Where(item => item.PurchaseInvoiceId == invoice.Id)
@@ -83,14 +80,10 @@ public sealed class ConfirmPurchaseInvoiceHandler
         }
 
         await _payables.AddAsync(
-            Payable.Create(
-                invoice.SupplierId,
-                total,
-                invoice.InvoiceDate,
-                invoice.Notes),
+            Payable.Create(invoice.SupplierId, total, invoice.InvoiceDate, invoice.Notes),
             cancellationToken);
 
-        invoice.Confirm();
+        invoice.Confirm(total);
         _invoices.Update(invoice);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
