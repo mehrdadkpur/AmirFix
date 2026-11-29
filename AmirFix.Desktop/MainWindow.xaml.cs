@@ -284,9 +284,17 @@ public partial class MainWindow : Window
 
         SelectedInvoiceInfo.Text = $"فاکتور {invoice.InvoiceNumber} · {invoice.StatusTitle} · مبلغ {ToPersianDigits(invoice.TotalAmount.ToString("N0"))}";
         AddPurchaseItemPanel.Visibility = invoice.Status == 1 ? Visibility.Visible : Visibility.Collapsed;
-        ConfirmPurchaseButton.IsEnabled = invoice.Status == 1;
-        try { await RefreshSelectedInvoiceAsync(invoice); }
-        catch (Exception ex) { PurchaseMessageText.Text = "دریافت اقلام فاکتور ناموفق بود: " + ex.Message; }
+        ConfirmPurchaseButton.IsEnabled = false;
+        try
+        {
+            await RefreshSelectedInvoiceAsync(invoice);
+            ConfirmPurchaseButton.IsEnabled = invoice.Status == 1 &&
+                PurchaseItemsGrid.Items.Count > 0;
+        }
+        catch (Exception ex)
+        {
+            PurchaseMessageText.Text = "دریافت اقلام فاکتور ناموفق بود: " + ex.Message;
+        }
     }
 
     private async void AddPurchaseItem_Click(object sender, RoutedEventArgs e)
@@ -319,7 +327,12 @@ public partial class MainWindow : Window
 
     private async void ConfirmPurchase_Click(object sender, RoutedEventArgs e)
     {
-        if (PurchaseInvoicesGrid.SelectedItem is not PurchaseInvoiceSummary invoice || invoice.Status != 1) return;
+        if (PurchaseInvoicesGrid.SelectedItem is not PurchaseInvoiceSummary invoice ||
+            invoice.Status != 1 || PurchaseItemsGrid.Items.Count == 0)
+        {
+            PurchaseMessageText.Text = "برای تأیید، ابتدا یک فاکتور پیش‌نویس دارای حداقل یک قلم را انتخاب کنید.";
+            return;
+        }
 
         var answer = MessageBox.Show(
             "با تأیید فاکتور، موجودی انبار افزایش می‌یابد و بدهی تأمین‌کننده ثبت می‌شود. ادامه می‌دهید؟",
