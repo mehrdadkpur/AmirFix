@@ -449,6 +449,28 @@
                                     <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
+                            <Border Background="#F7F9FC" CornerRadius="10" Padding="12" Margin="0,14,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="فیلتر گردش حساب" FontSize="13" FontWeight="Bold" Foreground="#253247" Margin="0,0,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="از تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><DatePicker x:Name="FinanceFromDateFilter" Height="32"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="تا تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><DatePicker x:Name="FinanceToDateFilter" Height="32"/></StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="8,0"><TextBlock Text="نوع گردش" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="FinanceHistoryDirectionFilter" Height="32" SelectedIndex="0"><ComboBoxItem Content="همه تراکنش‌ها"/><ComboBoxItem Content="دریافت از مشتری"/><ComboBoxItem Content="پرداخت به تأمین‌کننده"/></ComboBox></StackPanel>
+                                        <Button Grid.Column="3" Content="اعمال فیلتر" Padding="14,6" VerticalAlignment="Bottom" Click="ApplyFinanceFilters_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="مانده حساب اشخاص" FontSize="14" FontWeight="Bold" Foreground="#253247" Margin="0,8,0,8"/>
+                            <DataGrid x:Name="FinanceBalancesGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="32" MaxHeight="220" Margin="0,0,0,10">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="نوع طرف حساب" Binding="{Binding PartyType}" Width="130"/>
+                                    <DataGridTextColumn Header="نام طرف حساب" Binding="{Binding PartyName}" Width="*"/>
+                                    <DataGridTextColumn Header="مبلغ اولیه (ریال)" Binding="{Binding OriginalAmount, StringFormat=N0}" Width="150"/>
+                                    <DataGridTextColumn Header="پرداخت‌شده (ریال)" Binding="{Binding PaidAmount, StringFormat=N0}" Width="150"/>
+                                    <DataGridTextColumn Header="مانده (ریال)" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="150"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
                             <Grid Margin="0,18,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#F0F8F4" CornerRadius="10" Padding="12" Margin="0,0,6,0">
