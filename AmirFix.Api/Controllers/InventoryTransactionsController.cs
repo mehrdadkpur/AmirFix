@@ -19,22 +19,20 @@ public sealed class InventoryTransactionsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var transactions = await _sender.Send(
+        var result = await _sender.Send(
             new GetAllInventoryTransactionsQuery(),
             cancellationToken);
 
-        return Ok(transactions);
+        return Ok(result);
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(
-        Guid id,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var transaction = await _sender.Send(
+        var result = await _sender.Send(
             new GetInventoryTransactionByIdQuery(id),
             cancellationToken);
 
-        return transaction is null ? NotFound() : Ok(transaction);
+        return result is null ? NotFound() : Ok(result);
     }
 }
