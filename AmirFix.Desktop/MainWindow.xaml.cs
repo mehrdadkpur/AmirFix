@@ -172,7 +172,8 @@ public partial class MainWindow : Window
             _ => "امیر فیکس"
         };
 
-        ShowPage(title, page == "dashboard", page == "purchases");
+        ShowPage(title, page == "dashboard", page == "purchases", page == "inventory");
+        if (page == "inventory") _ = LoadInventoryDataAsync();
         if (page == "purchases")
             _ = LoadPurchaseDataAsync();
     }
@@ -196,7 +197,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowPage(string title, bool isDashboard, bool isPurchases = false)
+    private void ShowPage(string title, bool isDashboard, bool isPurchases = false, bool isInventory = false)
     {
         PageTitle.Text = title;
         PageSubtitle.Text = isDashboard
@@ -207,7 +208,8 @@ public partial class MainWindow : Window
 
         DashboardPanel.Visibility = isDashboard ? Visibility.Visible : Visibility.Collapsed;
         PurchasePanel.Visibility = isPurchases ? Visibility.Visible : Visibility.Collapsed;
-        PlaceholderPanel.Visibility = isDashboard || isPurchases ? Visibility.Collapsed : Visibility.Visible;
+        InventoryPanel.Visibility = isInventory ? Visibility.Visible : Visibility.Collapsed;
+        PlaceholderPanel.Visibility = isDashboard || isPurchases || isInventory ? Visibility.Collapsed : Visibility.Visible;
         PlaceholderTitle.Text = $"صفحه «{title}» در حال طراحی است";
     }
 
