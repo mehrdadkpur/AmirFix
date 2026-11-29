@@ -3,4 +3,5 @@
   <Project Path="AmirFix.Application/AmirFix.Application.csproj" />
   <Project Path="AmirFix.Domain/AmirFix.Domain.csproj" />
   <Project Path="AmirFix.Infrastructure/AmirFix.Infrastructure.csproj" />
+  <Project Path="AmirFix.Desktop/AmirFix.Desktop.csproj" />
 </Solution>

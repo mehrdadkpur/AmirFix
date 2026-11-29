@@ -1,0 +1,169 @@
+<Window x:Class="AmirFix.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="امیر فیکس | مدیریت تعمیرات و فروش"
+        Width="1440" Height="900" MinWidth="1180" MinHeight="760"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBackground}"
+        FlowDirection="RightToLeft"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Margin" Value="12,3"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+            <Setter Property="Foreground" Value="#C7D0DE"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#293A55"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="BorderBrush" Value="#E9EDF3"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style x:Key="TableHeader" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#8792A2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="246"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource BrandNavy}">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top" Margin="22,26,22,28">
+                    <Border Width="44" Height="44" CornerRadius="13" Background="#3867D6" HorizontalAlignment="Right">
+                        <TextBlock Text="A" Foreground="White" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="امیر فیکس" Foreground="White" FontSize="22" FontWeight="Bold" Margin="0,14,0,2"/>
+                    <TextBlock Text="سامانه مدیریت خدمات و فروش" Foreground="#91A0B5" FontSize="11"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="منوی اصلی" Foreground="#73839A" FontSize="11" Margin="26,0,0,8"/>
+                    <Button Style="{StaticResource NavButton}" Tag="dashboard" Click="Navigation_Click" Background="#293A55" Foreground="White"><StackPanel Orientation="Horizontal"><TextBlock Text="▦" FontSize="17" Width="30"/><TextBlock Text="داشبورد"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="repairs" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⚒" FontSize="17" Width="30"/><TextBlock Text="مدیریت تعمیرات"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="sales" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="▤" FontSize="17" Width="30"/><TextBlock Text="فروش و فاکتورها"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="inventory" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="▣" FontSize="17" Width="30"/><TextBlock Text="انبار و کالا"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="purchases" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⇩" FontSize="17" Width="30"/><TextBlock Text="خرید و تأمین‌کنندگان"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="customers" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="♙" FontSize="17" Width="30"/><TextBlock Text="مشتریان"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="finance" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="◈" FontSize="17" Width="30"/><TextBlock Text="امور مالی"/></StackPanel></Button>
+                    <TextBlock Text="مدیریت سیستم" Foreground="#73839A" FontSize="11" Margin="26,26,0,8"/>
+                    <Button Style="{StaticResource NavButton}" Tag="reports" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="▥" FontSize="17" Width="30"/><TextBlock Text="گزارش‌ها"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="settings" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⚙" FontSize="17" Width="30"/><TextBlock Text="تنظیمات"/></StackPanel></Button>
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" Margin="18,18,18,22" Padding="12" Background="#22334D" CornerRadius="11">
+                    <StackPanel><TextBlock Text="نسخه نمایشی" Foreground="#A9B7C9" FontSize="11"/><TextBlock Text="AmirFix Desktop · 0.1" Foreground="White" FontSize="12" Margin="0,5,0,0"/></StackPanel>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="30,24,30,26">
+            <Grid.RowDefinitions><RowDefinition Height="66"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="PageTitle" Text="داشبورد" FontSize="23" FontWeight="Bold" Foreground="#1C293B"/>
+                    <TextBlock x:Name="PageSubtitle" Text="نمای کلی عملکرد مجموعه در یک نگاه" FontSize="12" Foreground="#8490A0" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Border Background="White" BorderBrush="#E7EBF1" BorderThickness="1" CornerRadius="10" Padding="13,9" Margin="0,0,10,0"><TextBlock Text="●  انبار مرکزی" Foreground="#536174" FontSize="12"/></Border>
+                    <Border Background="White" BorderBrush="#E7EBF1" BorderThickness="1" CornerRadius="10" Padding="12,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="30" Height="30" CornerRadius="15" Background="#E8EEFC"><TextBlock Text="م" Foreground="#3867D6" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center"><TextBlock Text="مدیر سیستم" FontSize="12" FontWeight="SemiBold" Foreground="#263449"/><TextBlock Text="دسترسی کامل" FontSize="10" Foreground="#8994A3"/></StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <StackPanel x:Name="DashboardPanel">
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="سفارش‌های تعمیر فعال" Foreground="#7E8A9A" FontSize="12"/><TextBlock Text="۲۸" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="۸ مورد در انتظار بررسی" Foreground="#D18A35" FontSize="11"/></StackPanel></Border>
+                            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="5,0"><StackPanel><TextBlock Text="فروش امروز" Foreground="#7E8A9A" FontSize="12"/><TextBlock Text="۴۸٫۶" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="میلیون تومان" Foreground="#8994A3" FontSize="11"/></StackPanel></Border>
+                            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="5,0"><StackPanel><TextBlock Text="موجودی کالاها" Foreground="#7E8A9A" FontSize="12"/><TextBlock Text="۱٬۲۴۶" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="در ۳ گروه کالایی" Foreground="#8994A3" FontSize="11"/></StackPanel></Border>
+                            <Border Grid.Column="3" Style="{StaticResource Card}" Margin="10,0,0,0"><StackPanel><TextBlock Text="مشتریان ثبت‌شده" Foreground="#7E8A9A" FontSize="12"/><TextBlock Text="۳۸۵" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="۲۱ مشتری جدید این ماه" Foreground="#269B76" FontSize="11"/></StackPanel></Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="دسترسی سریع" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
+                                    <TextBlock Text="عملیات پرکاربرد روزانه" FontSize="11" Foreground="#8A95A4" Margin="0,4,0,16"/>
+                                    <UniformGrid Columns="4">
+                                        <Button Background="#EEF3FF" Foreground="#315FC4" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت پذیرش تعمیر"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="پذیرش تعمیر" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
+                                        <Button Background="#EAF7F1" Foreground="#25835F" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت فاکتور فروش"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="فاکتور فروش" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
+                                        <Button Background="#FFF5E8" Foreground="#B7792D" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت خرید جدید"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="ثبت خرید" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
+                                        <Button Background="#F2EEFF" Foreground="#7354B7" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="افزودن کالای جدید"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="افزودن کالا" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="10,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="وضعیت سفارش‌های تعمیر" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
+                                    <TextBlock Text="بر اساس وضعیت جاری" FontSize="11" Foreground="#8A95A4" Margin="0,4,0,16"/>
+                                    <Grid Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="در انتظار بررسی" Foreground="#657184" FontSize="12"/><TextBlock Grid.Column="1" Text="۸" FontWeight="Bold" Foreground="#D18A35"/></Grid>
+                                    <ProgressBar Value="29" Maximum="100" Height="6" Margin="0,7,0,12" Foreground="#E5A64C" Background="#F4F0E9"/>
+                                    <Grid Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="در حال تعمیر" Foreground="#657184" FontSize="12"/><TextBlock Grid.Column="1" Text="۱۲" FontWeight="Bold" Foreground="#3867D6"/></Grid>
+                                    <ProgressBar Value="43" Maximum="100" Height="6" Margin="0,7,0,12" Foreground="#6689E0" Background="#EEF1F8"/>
+                                    <Grid Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="آماده تحویل" Foreground="#657184" FontSize="12"/><TextBlock Grid.Column="1" Text="۸" FontWeight="Bold" Foreground="#269B76"/></Grid>
+                                    <ProgressBar Value="29" Maximum="100" Height="6" Margin="0,7,0,0" Foreground="#55B58F" Background="#EAF4EF"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,16">
+                                    <StackPanel><TextBlock Text="هشدار کمبود موجودی" FontSize="15" FontWeight="Bold" Foreground="#253247"/><TextBlock Text="کالاهایی که موجودی آن‌ها به حداقل تعریف‌شده رسیده است" FontSize="11" Foreground="#8A95A4" Margin="0,4,0,0"/></StackPanel>
+                                    <Button Content="مشاهده همه کالاها  ←" HorizontalAlignment="Left" VerticalAlignment="Center" Background="#EEF3FF" Foreground="#3867D6" Padding="12,8" Click="QuickAction_Click" Tag="فهرست کالاها"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="نام کالا" Style="{StaticResource TableHeader}"/><TextBlock Grid.Column="1" Text="کد کالا" Style="{StaticResource TableHeader}"/><TextBlock Grid.Column="2" Text="موجودی فعلی" Style="{StaticResource TableHeader}"/><TextBlock Grid.Column="3" Text="حداقل موجودی" Style="{StaticResource TableHeader}"/></Grid>
+                                <Border Height="1" Background="#EDF0F4"/>
+                                <Grid Margin="0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="پمپ تخلیه لباسشویی ال‌جی" FontSize="12" Foreground="#344256"/><TextBlock Grid.Column="1" Text="PR-1024" FontSize="12" Foreground="#7D8999"/><TextBlock Grid.Column="2" Text="۲ عدد" FontSize="12" Foreground="#D18A35" FontWeight="SemiBold"/><TextBlock Grid.Column="3" Text="۵ عدد" FontSize="12" Foreground="#7D8999"/></Grid>
+                                <Border Height="1" Background="#F0F2F5"/>
+                                <Grid Margin="0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="برد کنترل یخچال سامسونگ" FontSize="12" Foreground="#344256"/><TextBlock Grid.Column="1" Text="PR-0871" FontSize="12" Foreground="#7D8999"/><TextBlock Grid.Column="2" Text="۱ عدد" FontSize="12" Foreground="#D18A35" FontWeight="SemiBold"/><TextBlock Grid.Column="3" Text="۳ عدد" FontSize="12" Foreground="#7D8999"/></Grid>
+                                <Border Height="1" Background="#F0F2F5"/>
+                                <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="المنت ماشین ظرفشویی بوش" FontSize="12" Foreground="#344256"/><TextBlock Grid.Column="1" Text="PR-1160" FontSize="12" Foreground="#7D8999"/><TextBlock Grid.Column="2" Text="۰ عدد" FontSize="12" Foreground="#D45D5D" FontWeight="SemiBold"/><TextBlock Grid.Column="3" Text="۲ عدد" FontSize="12" Foreground="#7D8999"/></Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Border x:Name="PlaceholderPanel" Style="{StaticResource Card}" Visibility="Collapsed" VerticalAlignment="Top" MinHeight="260">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                            <TextBlock Text="✦" FontSize="34" Foreground="#3867D6" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="PlaceholderTitle" Text="این بخش در حال طراحی است" FontSize="19" FontWeight="Bold" Foreground="#253247" Margin="0,14,0,8" HorizontalAlignment="Center"/>
+                            <TextBlock Text="در نسخه نمایشی، ابتدا ساختار و تجربه کاربری صفحات را بررسی می‌کنیم." FontSize="12" Foreground="#8490A0" TextAlignment="Center"/>
+                            <TextBlock Text="اتصال به API و عملیات واقعی در مرحله بعد اضافه خواهد شد." FontSize="12" Foreground="#8490A0" TextAlignment="Center" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
