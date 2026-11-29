@@ -221,6 +221,94 @@
                             <TextBlock x:Name="PurchaseMessageText" Text="" Foreground="#3867D6" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
+                    <Border x:Name="InventoryPanel" Style="{StaticResource Card}" Visibility="Collapsed">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="مدیریت انبار و کالا" FontSize="17" FontWeight="Bold" Foreground="#253247"/>
+                                    <TextBlock Text="مشاهده موجودی، اصلاح موجودی، انتقال بین انبارها و گردش کالا" FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <Button Content="↻  بروزرسانی" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="13,8" Background="#EEF3FF" Foreground="#3867D6" Click="RefreshInventory_Click"/>
+                            </Grid>
+                            <Border Background="#F7F9FC" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="فیلتر انبار" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="InventoryWarehouseFilter" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id" SelectionChanged="InventoryFilter_SelectionChanged"/></StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="فیلتر کالا" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="InventoryProductFilter" Height="34" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="InventoryFilter_SelectionChanged"/></StackPanel>
+                                    <CheckBox x:Name="BelowMinimumCheck" Grid.Column="2" Content="فقط زیر حداقل" VerticalAlignment="Bottom" Margin="12,0,12,9" Checked="InventoryFilter_Changed" Unchecked="InventoryFilter_Changed"/>
+                                    <Button Grid.Column="3" Content="اعمال فیلتر" Padding="15,7" Background="#3867D6" Foreground="White" VerticalAlignment="Bottom" Click="ApplyInventoryFilters_Click"/>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="موجودی فعلی" FontSize="14" FontWeight="Bold" Foreground="#253247" Margin="0,0,0,8"/>
+                            <DataGrid x:Name="InventoryStocksGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="210" SelectionChanged="InventoryStocksGrid_SelectionChanged" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Margin="0,0,0,14">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="کالا" Binding="{Binding ProductName}" Width="2*"/>
+                                    <DataGridTextColumn Header="کد کالا" Binding="{Binding ProductCode}" Width="*"/>
+                                    <DataGridTextColumn Header="انبار" Binding="{Binding WarehouseName}" Width="*"/>
+                                    <DataGridTextColumn Header="موجودی" Binding="{Binding Quantity, StringFormat={}{0:N3}}" Width="*"/>
+                                    <DataGridTextColumn Header="حداقل" Binding="{Binding MinimumQuantity, StringFormat={}{0:N3}}" Width="*"/>
+                                    <DataGridTextColumn Header="وضعیت" Binding="{Binding StockStatus}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#F7F9FC" CornerRadius="10" Padding="13" Margin="0,0,7,0">
+                                    <StackPanel>
+                                        <TextBlock Text="اصلاح موجودی" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,8"/>
+                                        <TextBlock x:Name="SelectedStockText" Text="یک ردیف از موجودی را انتخاب کنید." FontSize="11" Foreground="#8490A0" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,5,0"><TextBlock Text="مقدار تغییر" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><TextBox x:Name="AdjustmentQuantityInput" Text="1" Height="32" Padding="7,4"/></StackPanel>
+                                            <StackPanel Grid.Column="1" Margin="5,0"><TextBlock Text="نوع اصلاح" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="AdjustmentTypeCombo" Height="32" SelectedIndex="0"><ComboBoxItem Content="افزایش موجودی"/><ComboBoxItem Content="کاهش موجودی"/></ComboBox></StackPanel>
+                                            <Button Grid.Column="2" Content="ثبت اصلاح" Padding="12,6" Margin="6,16,0,0" Background="#3867D6" Foreground="White" Click="ApplyStockAdjustment_Click"/>
+                                        </Grid>
+                                        <TextBox x:Name="AdjustmentReasonInput" Height="32" Padding="7,5" Margin="0,8,0,0" ToolTip="علت اصلاح موجودی (اختیاری)"/>
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="حداقل موجودی" VerticalAlignment="Center" FontSize="11" Foreground="#788496"/>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                <TextBox x:Name="MinimumQuantityInput" Width="85" Height="30" Padding="6,4"/>
+                                                <Button Content="ذخیره" Padding="12,4" Margin="5,0,0,0" Click="SaveMinimumQuantity_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#F7F9FC" CornerRadius="10" Padding="13" Margin="7,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="انتقال بین انبارها" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,8"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <StackPanel Width="*"><TextBlock Text="انبار مبدأ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferSourceWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
+                                            <StackPanel Width="*" Margin="8,0,0,0"><TextBlock Text="انبار مقصد" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferDestinationWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <StackPanel Width="*"><TextBlock Text="کالا" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferProductCombo" Height="32" DisplayMemberPath="Name" SelectedValuePath="Id"/></StackPanel>
+                                            <StackPanel Width="*" Margin="8,0,0,0"><TextBlock Text="تعداد انتقال" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><TextBox x:Name="TransferQuantityInput" Height="32" Padding="7,4" Text="1"/></StackPanel>
+                                        </StackPanel>
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TransferDescriptionInput" Height="32" Padding="7,5" ToolTip="توضیحات انتقال (اختیاری)"/>
+                                            <Button Grid.Column="1" Content="ثبت انتقال" Padding="13,6" Margin="8,0,0,0" Background="#25835F" Foreground="White" Click="CreateStockTransfer_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <StackPanel><TextBlock Text="گردش کالا" FontSize="14" FontWeight="Bold" Foreground="#253247"/><TextBlock Text="سوابق ورود، خروج، اصلاح و انتقال موجودی" FontSize="11" Foreground="#8490A0" Margin="0,3,0,0"/></StackPanel>
+                                <Button Content="دریافت گردش کالا" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="12,7" Click="LoadInventoryTransactions_Click"/>
+                            </Grid>
+                            <DataGrid x:Name="InventoryTransactionsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="190" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="تاریخ" Binding="{Binding CreatedAt, StringFormat={}{0:yyyy/MM/dd HH:mm}}" Width="*"/>
+                                    <DataGridTextColumn Header="نوع عملیات" Binding="{Binding TypeTitle}" Width="*"/>
+                                    <DataGridTextColumn Header="انبار" Binding="{Binding WarehouseName}" Width="*"/>
+                                    <DataGridTextColumn Header="کالا" Binding="{Binding ProductName}" Width="*"/>
+                                    <DataGridTextColumn Header="مقدار" Binding="{Binding Quantity, StringFormat={}{0:N3}}" Width="*"/>
+                                    <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" Width="2*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="InventoryMessageText" Text="" Foreground="#3867D6" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
                     <Border x:Name="PlaceholderPanel" Style="{StaticResource Card}" Visibility="Collapsed" VerticalAlignment="Top" MinHeight="260">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
                             <TextBlock Text="✦" FontSize="34" Foreground="#3867D6" HorizontalAlignment="Center"/>
