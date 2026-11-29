@@ -1,4 +1,3 @@
-﻿
 using AmirFix.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,8 +25,6 @@ public sealed class ExceptionHandlingMiddleware
         catch (OperationCanceledException)
             when (context.RequestAborted.IsCancellationRequested)
         {
-            // The client disconnected or cancelled the request.
-            // Do not attempt to write an error response.
             throw;
         }
         catch (Exception exception)
@@ -97,6 +94,13 @@ public sealed class ExceptionHandlingMiddleware
                     StatusCodes.Status404NotFound,
                     "Product Not Found",
                     "The requested product was not found."
+                ),
+
+            KeyNotFoundException =>
+                (
+                    StatusCodes.Status404NotFound,
+                    "Resource Not Found",
+                    "The requested resource was not found."
                 ),
 
             InsufficientStockException =>
