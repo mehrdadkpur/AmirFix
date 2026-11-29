@@ -37,4 +37,37 @@ public sealed class InventoryTransactionRepository : IInventoryTransactionReposi
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<InventoryTransaction>> GetReportAsync(
+        Guid? warehouseId,
+        Guid? productId,
+        InventoryTransactionType? type,
+        DateTime? from,
+        DateTime? to,
+        CancellationToken cancellationToken)
+    {
+        var query = _context.InventoryTransactions
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (warehouseId.HasValue)
+            query = query.Where(x => x.WarehouseId == warehouseId.Value);
+
+        if (productId.HasValue)
+            query = query.Where(x => x.ProductId == productId.Value);
+
+        if (type.HasValue)
+            query = query.Where(x => x.Type == type.Value);
+
+        if (from.HasValue)
+            query = query.Where(x => x.CreatedAt >= from.Value);
+
+        if (to.HasValue)
+            query = query.Where(x => x.CreatedAt <= to.Value);
+
+        return await query
+            .OrderByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id)
+            .ToListAsync(cancellationToken);
+    }
 }
