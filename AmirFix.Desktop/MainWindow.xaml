@@ -193,7 +193,10 @@
                             </DataGrid>
                             <Grid Margin="0,0,0,8">
                                 <StackPanel><TextBlock Text="اقلام فاکتور انتخاب‌شده" FontSize="14" FontWeight="Bold" Foreground="#253247"/><TextBlock x:Name="SalesSelectedInvoiceInfo" Text="برای مشاهده اقلام، یک فاکتور را انتخاب کنید." FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/></StackPanel>
-                                <Button x:Name="ConfirmSalesButton" Grid.Column="1" Content="تأیید فروش و کسر از انبار" Padding="14,8" Background="#EAF7F1" Foreground="#25835F" Click="ConfirmSales_Click" IsEnabled="False" HorizontalAlignment="Left"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left">
+                                    <Button x:Name="ConfirmSalesButton" Content="تأیید فروش و کسر از انبار" Padding="14,8" Background="#EAF7F1" Foreground="#25835F" Click="ConfirmSales_Click" IsEnabled="False"/>
+                                    <Button x:Name="CancelSalesButton" Content="لغو پیش‌نویس" Padding="14,8" Margin="8,0,0,0" Background="#FFF1F0" Foreground="#B94B45" Click="CancelSales_Click" IsEnabled="False"/>
+                                </StackPanel>
                             </Grid>
                             <Border x:Name="AddSalesItemPanel" Background="#F7F9FC" CornerRadius="10" Padding="12" Margin="0,0,0,10" Visibility="Collapsed">
                                 <StackPanel>
