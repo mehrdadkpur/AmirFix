@@ -17,10 +17,25 @@ public sealed class StockAdjustmentsController : ControllerBase
 
     [HttpPost]
     public async Task<IActionResult> Create(
-        [FromBody] CreateAndApplyStockAdjustmentCommand command,
+        [FromBody] CreateStockAdjustmentRequest request,
         CancellationToken cancellationToken)
     {
-        var adjustmentId = await _sender.Send(command, cancellationToken);
-        return Ok(new { id = adjustmentId });
+        var id = await _sender.Send(
+            new CreateAndApplyStockAdjustmentCommand(
+                request.WarehouseId,
+                request.ProductId,
+                request.Quantity,
+                request.IsIncrease,
+                request.Reason),
+            cancellationToken);
+
+        return Ok(new { id });
     }
+
+    public sealed record CreateStockAdjustmentRequest(
+        Guid WarehouseId,
+        Guid ProductId,
+        decimal Quantity,
+        bool IsIncrease,
+        string? Reason);
 }
