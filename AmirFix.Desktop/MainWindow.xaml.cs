@@ -480,6 +480,15 @@ public partial class MainWindow : Window
                     PaidAmount = x.PaidAmount,
                     RemainingAmount = x.Amount - x.PaidAmount
                 }))
+                .GroupBy(x => new { x.PartyType, x.PartyName })
+                .Select(group => new FinanceBalanceRow
+                {
+                    PartyType = group.Key.PartyType,
+                    PartyName = group.Key.PartyName,
+                    OriginalAmount = group.Sum(x => x.OriginalAmount),
+                    PaidAmount = group.Sum(x => x.PaidAmount),
+                    RemainingAmount = group.Sum(x => x.RemainingAmount)
+                })
                 .OrderByDescending(x => x.RemainingAmount)
                 .ToList();
 
