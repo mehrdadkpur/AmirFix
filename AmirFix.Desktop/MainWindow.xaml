@@ -75,7 +75,7 @@
                     <Button Style="{StaticResource NavButton}" Tag="settings" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⚙" FontSize="17" Width="30"/><TextBlock Text="تنظیمات"/></StackPanel></Button>
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Margin="18,18,18,22" Padding="12" Background="#22334D" CornerRadius="11">
-                    <StackPanel><TextBlock Text="نسخه نمایشی" Foreground="#A9B7C9" FontSize="11"/><TextBlock Text="AmirFix Desktop · 0.1" Foreground="White" FontSize="12" Margin="0,5,0,0"/></StackPanel>
+                    <StackPanel><TextBlock Text="داشبورد متصل به API" Foreground="#A9B7C9" FontSize="11"/><TextBlock Text="AmirFix Desktop · 0.2" Foreground="White" FontSize="12" Margin="0,5,0,0"/></StackPanel>
                 </Border>
             </DockPanel>
         </Border>
@@ -104,10 +104,10 @@
                     <StackPanel x:Name="DashboardPanel">
                         <Grid Margin="0,0,0,18">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="سفارش‌های تعمیر فعال" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="ActiveRepairsValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="۸ مورد در انتظار بررسی" Foreground="#D18A35" FontSize="11"/></StackPanel></Border>
+                            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="سفارش‌های تعمیر فعال" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="ActiveRepairsValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="نمایش اطلاعات زنده سفارش‌ها" Foreground="#D18A35" FontSize="11"/></StackPanel></Border>
                             <Border Grid.Column="1" Style="{StaticResource Card}" Margin="5,0"><StackPanel><TextBlock Text="فروش امروز" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="TodaySalesValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="اتصال ماژول فروش در مرحله بعد" Foreground="#8994A3" FontSize="11"/></StackPanel></Border>
-                            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="5,0"><StackPanel><TextBlock Text="موجودی کالاها" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="StockQuantityValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="در ۳ گروه کالایی" Foreground="#8994A3" FontSize="11"/></StackPanel></Border>
-                            <Border Grid.Column="3" Style="{StaticResource Card}" Margin="10,0,0,0"><StackPanel><TextBlock Text="مشتریان ثبت‌شده" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="CustomersValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="۲۱ مشتری جدید این ماه" Foreground="#269B76" FontSize="11"/></StackPanel></Border>
+                            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="5,0"><StackPanel><TextBlock Text="موجودی کالاها" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="StockQuantityValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="مجموع واحدهای موجودی" Foreground="#8994A3" FontSize="11"/></StackPanel></Border>
+                            <Border Grid.Column="3" Style="{StaticResource Card}" Margin="10,0,0,0"><StackPanel><TextBlock Text="مشتریان ثبت‌شده" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="CustomersValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="تعداد مشتریان ثبت‌شده" Foreground="#269B76" FontSize="11"/></StackPanel></Border>
                         </Grid>
 
                         <Grid Margin="0,0,0,18">
