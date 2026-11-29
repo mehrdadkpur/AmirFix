@@ -571,6 +571,44 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void LoadProfitLossReport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var query = new List<string>();
+            if (CashFlowFromDate.SelectedDate is DateTime from)
+                query.Add("fromDate=" + Uri.EscapeDataString(from.ToString("yyyy-MM-dd")));
+            if (CashFlowToDate.SelectedDate is DateTime to)
+                query.Add("toDate=" + Uri.EscapeDataString(to.ToString("yyyy-MM-dd")));
+            var url = "api/financial-reports/profit-loss" + (query.Count == 0 ? "" : "?" + string.Join("&", query));
+            var report = await ApiClient.GetFromJsonAsync<ProfitLossReportLookup>(url, JsonOptions)
+                ?? throw new InvalidOperationException("گزارش سود و زیان دریافت نشد.");
+            ProfitSalesText.Text = ToPersianDigits(report.SalesRevenue.ToString("N0")) + " ریال";
+            ProfitOtherIncomeText.Text = ToPersianDigits(report.OtherIncome.ToString("N0")) + " ریال";
+            ProfitExpensesText.Text = ToPersianDigits(report.OperatingExpenses.ToString("N0")) + " ریال";
+            ProfitResultText.Text = ToPersianDigits(report.OperatingResultBeforeCostOfGoods.ToString("N0")) + " ریال";
+            ProfitLossNoteText.Text = report.Note;
+        }
+        catch (Exception ex) { ProfitLossNoteText.Text = "دریافت گزارش سود و زیان ناموفق بود: " + ex.Message; }
+    }
+
+    private async void LoadDueReport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var report = await ApiClient.GetFromJsonAsync<DueReportLookup>(
+                "api/financial-reports/due", JsonOptions)
+                ?? throw new InvalidOperationException("گزارش سررسیدها دریافت نشد.");
+            DueReceivableTotalText.Text = ToPersianDigits(report.TotalReceivable.ToString("N0")) + " ریال";
+            DuePayableTotalText.Text = ToPersianDigits(report.TotalPayable.ToString("N0")) + " ریال";
+            DueOverdueReceivableText.Text = ToPersianDigits(report.OverdueReceivable.ToString("N0")) + " ریال";
+            DueOverduePayableText.Text = ToPersianDigits(report.OverduePayable.ToString("N0")) + " ریال";
+            DueItemsGrid.ItemsSource = report.Items;
+            DueReportMessageText.Text = $"{ToPersianDigits(report.Items.Count)} مورد باز دریافت شد.";
+        }
+        catch (Exception ex) { DueReportMessageText.Text = "دریافت گزارش سررسیدها ناموفق بود: " + ex.Message; }
+    }
+
     private async Task LoadOperationalFinanceAsync()
     {
         var expensesTask = ApiClient.GetFromJsonAsync<List<OperationalFinanceLookup>>("api/expenses", JsonOptions);
@@ -1175,6 +1213,34 @@ public partial class MainWindow : Window
         public string Category { get; set; } = "—";
         public string Direction { get; set; } = "—";
         public decimal Amount { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private sealed class ProfitLossReportLookup
+    {
+        public decimal SalesRevenue { get; set; }
+        public decimal OtherIncome { get; set; }
+        public decimal OperatingExpenses { get; set; }
+        public decimal OperatingResultBeforeCostOfGoods { get; set; }
+        public string Note { get; set; } = "";
+    }
+
+    private sealed class DueReportLookup
+    {
+        public decimal TotalReceivable { get; set; }
+        public decimal TotalPayable { get; set; }
+        public decimal OverdueReceivable { get; set; }
+        public decimal OverduePayable { get; set; }
+        public List<DueItemLookup> Items { get; set; } = [];
+    }
+
+    private sealed class DueItemLookup
+    {
+        public string PartyType { get; set; } = "—";
+        public Guid PartyId { get; set; }
+        public decimal RemainingAmount { get; set; }
+        public DateTime DueDate { get; set; }
+        public int DaysOverdue { get; set; }
         public string? Description { get; set; }
     }
 
