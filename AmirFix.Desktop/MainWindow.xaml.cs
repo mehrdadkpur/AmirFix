@@ -546,11 +546,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        var selectedBalance = FinanceBalanceCombo.SelectedItem as FinanceBalanceOption;
-        var remaining = inbound
-            ? _financeReceivables.FirstOrDefault(x => x.Id == balanceId)?.Amount - _financeReceivables.FirstOrDefault(x => x.Id == balanceId)?.PaidAmount
-            : _financePayables.FirstOrDefault(x => x.Id == balanceId)?.Amount - _financePayables.FirstOrDefault(x => x.Id == balanceId)?.PaidAmount;
-        if (remaining is null || amount > remaining.Value)
+        var selectedBalance = inbound
+            ? _financeReceivables.FirstOrDefault(x => x.Id == balanceId)
+            : _financePayables.FirstOrDefault(x => x.Id == balanceId);
+        if (selectedBalance is null || amount > selectedBalance.Amount - selectedBalance.PaidAmount)
         {
             FinanceMessageText.Text = "مبلغ واردشده از مانده قابل تسویه بیشتر است.";
             return;
