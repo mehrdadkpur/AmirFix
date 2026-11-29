@@ -497,6 +497,7 @@ public partial class MainWindow : Window
             ApplyFinanceFilters();
             FinanceBalancesGrid.ItemsSource = _financeBalanceRows;
             await LoadOperationalFinanceAsync();
+            await LoadCashFlowReportAsync();
             RefreshFinancePartyOptions();
             FinanceMessageText.Text = "اطلاعات دریافت‌ها، پرداخت‌ها و مانده حساب‌ها به‌روزرسانی شد.";
         }
@@ -530,6 +531,44 @@ public partial class MainWindow : Window
             .ToList();
 
         FinanceMessageText.Text = $"{ToPersianDigits(FinancePaymentsGrid.Items.Count)} تراکنش مطابق فیلتر نمایش داده شد.";
+    }
+
+    private async void LoadCashFlowReport_Click(object sender, RoutedEventArgs e)
+    {
+        await LoadCashFlowReportAsync();
+    }
+
+    private async Task LoadCashFlowReportAsync()
+    {
+        var from = CashFlowFromDate.SelectedDate;
+        var to = CashFlowToDate.SelectedDate;
+        if (from.HasValue && to.HasValue && from.Value.Date > to.Value.Date)
+        {
+            CashFlowMessageText.Text = "تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.";
+            return;
+        }
+
+        try
+        {
+            var query = new List<string>();
+            if (from.HasValue) query.Add("fromDate=" + Uri.EscapeDataString(from.Value.ToString("yyyy-MM-dd")));
+            if (to.HasValue) query.Add("toDate=" + Uri.EscapeDataString(to.Value.ToString("yyyy-MM-dd")));
+            var url = "api/financial-reports/cash-flow" + (query.Count == 0 ? "" : "?" + string.Join("&", query));
+            var report = await ApiClient.GetFromJsonAsync<CashFlowReportLookup>(url, JsonOptions)
+                ?? throw new InvalidOperationException("گزارش گردش نقدی دریافت نشد.");
+
+            CashFlowInflowsText.Text = ToPersianDigits(report.TotalInflows.ToString("N0")) + " ریال";
+            CashFlowOutflowsText.Text = ToPersianDigits(report.TotalOutflows.ToString("N0")) + " ریال";
+            CashFlowNetText.Text = ToPersianDigits(report.NetCashFlow.ToString("N0")) + " ریال";
+            CashFlowBreakdownGrid.ItemsSource = report.Breakdown;
+            CashFlowTransactionsGrid.ItemsSource = report.Transactions
+                .OrderByDescending(x => x.TransactionDate).ToList();
+            CashFlowMessageText.Text = $"{ToPersianDigits(report.Transactions.Count.ToString())} گردش در بازه انتخاب‌شده";
+        }
+        catch (Exception ex)
+        {
+            CashFlowMessageText.Text = "دریافت گزارش گردش نقدی ناموفق بود: " + ex.Message;
+        }
     }
 
     private async Task LoadOperationalFinanceAsync()
@@ -1110,6 +1149,32 @@ public partial class MainWindow : Window
         public int Direction { get; set; }
         public Guid PaymentMethodId { get; set; }
         public string? ReferenceNumber { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private sealed class CashFlowReportLookup
+    {
+        public decimal TotalInflows { get; set; }
+        public decimal TotalOutflows { get; set; }
+        public decimal NetCashFlow { get; set; }
+        public List<CashFlowBreakdownLookup> Breakdown { get; set; } = [];
+        public List<CashFlowTransactionLookup> Transactions { get; set; } = [];
+    }
+
+    private sealed class CashFlowBreakdownLookup
+    {
+        public string Category { get; set; } = "—";
+        public string Direction { get; set; } = "—";
+        public decimal Amount { get; set; }
+        public int Count { get; set; }
+    }
+
+    private sealed class CashFlowTransactionLookup
+    {
+        public DateTime TransactionDate { get; set; }
+        public string Category { get; set; } = "—";
+        public string Direction { get; set; } = "—";
+        public decimal Amount { get; set; }
         public string? Description { get; set; }
     }
 
