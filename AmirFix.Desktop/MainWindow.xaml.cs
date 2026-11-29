@@ -188,6 +188,12 @@ public partial class MainWindow : Window
                 _ = LoadPurchaseDataAsync();
                 return;
             }
+            if (action is "فهرست کالاها" or "افزودن کالای جدید")
+            {
+                ShowPage("انبار و کالا", false, false, true);
+                _ = LoadInventoryDataAsync();
+                return;
+            }
 
             MessageBox.Show(
                 $"«{action}» هنوز به عملیات واقعی متصل نشده است.",
