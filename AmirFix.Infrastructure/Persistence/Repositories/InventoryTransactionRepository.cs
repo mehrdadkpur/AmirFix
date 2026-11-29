@@ -13,13 +13,11 @@ public sealed class InventoryTransactionRepository : IInventoryTransactionReposi
         _context = context;
     }
 
-    public Task AddAsync(
+    public async Task AddAsync(
         InventoryTransaction transaction,
         CancellationToken cancellationToken)
     {
-        return _context.InventoryTransactions.AddAsync(
-            transaction,
-            cancellationToken).AsTask();
+        await _context.InventoryTransactions.AddAsync(transaction, cancellationToken);
     }
 
     public async Task<IReadOnlyList<InventoryTransaction>> GetAllAsync(
