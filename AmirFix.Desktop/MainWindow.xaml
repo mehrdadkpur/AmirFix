@@ -277,12 +277,12 @@
                                     <StackPanel>
                                         <TextBlock Text="انتقال بین انبارها" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,8"/>
                                         <StackPanel Orientation="Horizontal">
-                                            <StackPanel Width="*"><TextBlock Text="انبار مبدأ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferSourceWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
-                                            <StackPanel Width="*" Margin="8,0,0,0"><TextBlock Text="انبار مقصد" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferDestinationWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
+                                            <StackPanel Width="180"><TextBlock Text="انبار مبدأ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferSourceWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
+                                            <StackPanel Width="180" Margin="8,0,0,0"><TextBlock Text="انبار مقصد" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferDestinationWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <StackPanel Width="*"><TextBlock Text="کالا" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferProductCombo" Height="32" DisplayMemberPath="Name" SelectedValuePath="Id"/></StackPanel>
-                                            <StackPanel Width="*" Margin="8,0,0,0"><TextBlock Text="تعداد انتقال" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><TextBox x:Name="TransferQuantityInput" Height="32" Padding="7,4" Text="1"/></StackPanel>
+                                            <StackPanel Width="180"><TextBlock Text="کالا" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferProductCombo" Height="32" DisplayMemberPath="Name" SelectedValuePath="Id"/></StackPanel>
+                                            <StackPanel Width="180" Margin="8,0,0,0"><TextBlock Text="تعداد انتقال" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><TextBox x:Name="TransferQuantityInput" Height="32" Padding="7,4" Text="1"/></StackPanel>
                                         </StackPanel>
                                         <Grid Margin="0,8,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
