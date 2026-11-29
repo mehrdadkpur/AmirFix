@@ -1,0 +1,6 @@
+﻿using AmirFix.Application.Abstractions.Persistence;
+using AmirFix.Domain.Entities.Purchase;
+using MediatR;
+namespace AmirFix.Application.Features.PurchaseInvoices.AddItem;
+
+public sealed class AddPurchaseInvoiceItemHandler : IRequestHandler<AddPurchaseInvoiceItemCommand, Guid> { private readonly IPurchaseInvoiceRepository _invoices; private readonly IPurchaseInvoiceItemRepository _items; private readonly IUnitOfWork _u; public AddPurchaseInvoiceItemHandler(IPurchaseInvoiceRepository invoices, IPurchaseInvoiceItemRepository items, IUnitOfWork u) { _invoices = invoices; _items = items; _u = u; } public async Task<Guid> Handle(AddPurchaseInvoiceItemCommand x, CancellationToken ct) { var invoice = await _invoices.GetByIdAsync(x.PurchaseInvoiceId, ct) ?? throw new KeyNotFoundException("Purchase invoice not found."); if (invoice.Status != PurchaseInvoiceStatus.Draft) throw new InvalidOperationException("Only draft invoices can be edited."); if (x.Quantity <= 0 || x.UnitPrice < 0 || x.Discount < 0) throw new ArgumentOutOfRangeException(); var e = PurchaseInvoiceItem.Create(x.PurchaseInvoiceId, x.ProductId, x.Quantity, x.UnitPrice, x.Discount); await _items.AddAsync(e, ct); await _u.SaveChangesAsync(ct); return e.Id; } }
