@@ -393,6 +393,37 @@ public partial class MainWindow : Window
         public decimal TotalAmount { get; set; }
     }
 
+
+    private sealed class InventoryStockSummary
+    {
+        public Guid Id { get; set; }
+        public Guid WarehouseId { get; set; }
+        public Guid ProductId { get; set; }
+        public decimal Quantity { get; set; }
+        public decimal MinimumQuantity { get; set; }
+        public string WarehouseName { get; set; } = "—";
+        public string ProductName { get; set; } = "—";
+        public string ProductCode { get; set; } = "—";
+        public string StockStatus => Quantity <= MinimumQuantity ? "کمبود موجودی" : "موجود";
+    }
+
+    private sealed class InventoryTransactionSummary
+    {
+        public Guid WarehouseId { get; set; }
+        public Guid ProductId { get; set; }
+        public int Type { get; set; }
+        public decimal Quantity { get; set; }
+        public string? Description { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string WarehouseName { get; set; } = "—";
+        public string ProductName { get; set; } = "—";
+        public string TypeTitle => Type switch
+        {
+            1 => "خرید", 2 => "فروش", 3 => "مصرف تعمیر", 4 => "افزایش اصلاحی", 5 => "کاهش اصلاحی", 6 => "مرجوعی",
+            7 => "ورود انتقال", 8 => "خروج انتقال", 9 => "مرجوعی به تأمین‌کننده", 10 => "مرجوعی مشتری", _ => "نامشخص"
+        };
+    }
+
     private sealed class CustomerSummary
     {
         public Guid Id { get; set; }
