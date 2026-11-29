@@ -27,6 +27,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Loaded += MainWindow_Loaded;
         InvoiceDateInput.SelectedDate = DateTime.Today;
+        SalesInvoiceDateInput.SelectedDate = DateTime.Today;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -172,16 +173,22 @@ public partial class MainWindow : Window
             _ => "امیر فیکس"
         };
 
-        ShowPage(title, page == "dashboard", page == "purchases", page == "inventory");
+        ShowPage(title, page == "dashboard", page == "purchases", page == "inventory", page == "sales");
         if (page == "inventory") _ = LoadInventoryDataAsync();
-        if (page == "purchases")
-            _ = LoadPurchaseDataAsync();
+        if (page == "purchases") _ = LoadPurchaseDataAsync();
+        if (page == "sales") _ = LoadSalesDataAsync();
     }
 
     private void QuickAction_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button button && button.Tag is string action)
         {
+            if (action == "ثبت فاکتور فروش")
+            {
+                ShowPage("فروش و فاکتورها", false, false, false, true);
+                _ = LoadSalesDataAsync();
+                return;
+            }
             if (action == "ثبت خرید جدید")
             {
                 ShowPage("خرید و تأمین‌کنندگان", false, true);
@@ -203,7 +210,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ShowPage(string title, bool isDashboard, bool isPurchases = false, bool isInventory = false)
+    private void ShowPage(string title, bool isDashboard, bool isPurchases = false, bool isInventory = false, bool isSales = false)
     {
         PageTitle.Text = title;
         PageSubtitle.Text = isDashboard
@@ -215,7 +222,8 @@ public partial class MainWindow : Window
         DashboardPanel.Visibility = isDashboard ? Visibility.Visible : Visibility.Collapsed;
         PurchasePanel.Visibility = isPurchases ? Visibility.Visible : Visibility.Collapsed;
         InventoryPanel.Visibility = isInventory ? Visibility.Visible : Visibility.Collapsed;
-        PlaceholderPanel.Visibility = isDashboard || isPurchases || isInventory ? Visibility.Collapsed : Visibility.Visible;
+        SalesPanel.Visibility = isSales ? Visibility.Visible : Visibility.Collapsed;
+        PlaceholderPanel.Visibility = isDashboard || isPurchases || isInventory || isSales ? Visibility.Collapsed : Visibility.Visible;
         PlaceholderTitle.Text = $"صفحه «{title}» در حال طراحی است";
     }
 
@@ -395,6 +403,138 @@ public partial class MainWindow : Window
             InventoryMessageText.Text = ToPersianDigits(transactions.Count) + " رکورد گردش کالا دریافت شد.";
         }
         catch (Exception ex) { InventoryMessageText.Text = "دریافت گردش کالا ناموفق بود: " + ex.Message; }
+    }
+
+
+    private async Task LoadSalesDataAsync()
+    {
+        SalesMessageText.Text = "در حال دریافت اطلاعات فروش...";
+        try
+        {
+            var customersTask = ApiClient.GetFromJsonAsync<List<SalesCustomerLookup>>("api/customers", JsonOptions);
+            var warehousesTask = ApiClient.GetFromJsonAsync<List<LookupItem>>("api/warehouses", JsonOptions);
+            var productsTask = ApiClient.GetFromJsonAsync<List<ProductSummary>>("api/products/active", JsonOptions);
+            var invoicesTask = ApiClient.GetFromJsonAsync<List<SalesInvoiceSummary>>("api/sales-invoices", JsonOptions);
+            await Task.WhenAll(customersTask!, warehousesTask!, productsTask!, invoicesTask!);
+            SalesCustomerCombo.ItemsSource = (await customersTask ?? []).Where(x => x.IsActive).ToList();
+            SalesWarehouseCombo.ItemsSource = (await warehousesTask ?? []).Where(x => x.IsActive).ToList();
+            SalesProductCombo.ItemsSource = await productsTask ?? [];
+            SalesInvoicesGrid.ItemsSource = await invoicesTask ?? [];
+            if (SalesCustomerCombo.SelectedIndex < 0 && SalesCustomerCombo.Items.Count > 0) SalesCustomerCombo.SelectedIndex = 0;
+            if (SalesWarehouseCombo.SelectedIndex < 0 && SalesWarehouseCombo.Items.Count > 0) SalesWarehouseCombo.SelectedIndex = 0;
+            if (SalesProductCombo.SelectedIndex < 0 && SalesProductCombo.Items.Count > 0) SalesProductCombo.SelectedIndex = 0;
+            SalesMessageText.Text = "فهرست مشتریان، کالاها، انبارها و فاکتورهای فروش دریافت شد.";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            SalesMessageText.Text = "دریافت اطلاعات فروش ناموفق بود: " + ex.Message;
+        }
+    }
+
+    private async void RefreshSales_Click(object sender, RoutedEventArgs e) => await LoadSalesDataAsync();
+
+    private async void CreateSalesInvoice_Click(object sender, RoutedEventArgs e)
+    {
+        if (SalesCustomerCombo.SelectedValue is not Guid customerId ||
+            SalesWarehouseCombo.SelectedValue is not Guid warehouseId ||
+            string.IsNullOrWhiteSpace(SalesInvoiceNumberInput.Text))
+        {
+            SalesMessageText.Text = "مشتری، انبار و شماره فاکتور را مشخص کنید.";
+            return;
+        }
+        try
+        {
+            var payload = new
+            {
+                customerId,
+                warehouseId,
+                invoiceNumber = SalesInvoiceNumberInput.Text.Trim(),
+                invoiceDate = SalesInvoiceDateInput.SelectedDate ?? DateTime.Today,
+                notes = SalesInvoiceNotesInput.Text
+            };
+            using var response = await ApiClient.PostAsJsonAsync("api/sales-invoices", payload);
+            await EnsureSuccessAsync(response);
+            SalesInvoiceNumberInput.Clear();
+            SalesInvoiceNotesInput.Clear();
+            SalesMessageText.Text = "فاکتور فروش پیش‌نویس ایجاد شد.";
+            await LoadSalesDataAsync();
+        }
+        catch (Exception ex) { SalesMessageText.Text = "ایجاد فاکتور فروش ناموفق بود: " + ex.Message; }
+    }
+
+    private async void SalesInvoicesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (SalesInvoicesGrid.SelectedItem is not SalesInvoiceSummary invoice)
+        {
+            SalesItemsGrid.ItemsSource = null;
+            AddSalesItemPanel.Visibility = Visibility.Collapsed;
+            ConfirmSalesButton.IsEnabled = false;
+            return;
+        }
+        SalesSelectedInvoiceInfo.Text = $"فاکتور {invoice.InvoiceNumber} · {invoice.StatusTitle} · مبلغ {ToPersianDigits(invoice.TotalAmount.ToString("N0"))}";
+        AddSalesItemPanel.Visibility = invoice.Status == 1 ? Visibility.Visible : Visibility.Collapsed;
+        ConfirmSalesButton.IsEnabled = false;
+        try
+        {
+            await RefreshSelectedSalesInvoiceAsync(invoice);
+            ConfirmSalesButton.IsEnabled = invoice.Status == 1 && SalesItemsGrid.Items.Count > 0;
+        }
+        catch (Exception ex) { SalesMessageText.Text = "دریافت اقلام فاکتور ناموفق بود: " + ex.Message; }
+    }
+
+    private async void AddSalesItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (SalesInvoicesGrid.SelectedItem is not SalesInvoiceSummary invoice ||
+            invoice.Status != 1 || SalesProductCombo.SelectedValue is not Guid productId)
+        {
+            SalesMessageText.Text = "ابتدا یک فاکتور پیش‌نویس و کالا را انتخاب کنید.";
+            return;
+        }
+        if (!decimal.TryParse(SalesItemQuantityInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var quantity) ||
+            !decimal.TryParse(SalesItemUnitPriceInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var unitPrice) ||
+            !decimal.TryParse(SalesItemDiscountInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var discount))
+        {
+            SalesMessageText.Text = "تعداد، قیمت واحد و تخفیف باید عدد معتبر باشند.";
+            return;
+        }
+        try
+        {
+            var payload = new { salesInvoiceId = invoice.Id, productId, quantity, unitPrice, discount };
+            using var response = await ApiClient.PostAsJsonAsync("api/sales-invoices/" + invoice.Id + "/items", payload);
+            await EnsureSuccessAsync(response);
+            SalesMessageText.Text = "قلم به فاکتور فروش اضافه شد.";
+            await RefreshSelectedSalesInvoiceAsync(invoice);
+            ConfirmSalesButton.IsEnabled = SalesItemsGrid.Items.Count > 0;
+        }
+        catch (Exception ex) { SalesMessageText.Text = "افزودن قلم ناموفق بود: " + ex.Message; }
+    }
+
+    private async void ConfirmSales_Click(object sender, RoutedEventArgs e)
+    {
+        if (SalesInvoicesGrid.SelectedItem is not SalesInvoiceSummary invoice ||
+            invoice.Status != 1 || SalesItemsGrid.Items.Count == 0)
+        {
+            SalesMessageText.Text = "برای تأیید، یک فاکتور پیش‌نویس دارای قلم انتخاب کنید.";
+            return;
+        }
+        var answer = MessageBox.Show(
+            "با تأیید فاکتور، موجودی انبار کاهش می‌یابد و طلب مشتری ثبت می‌شود. این عملیات قابل ویرایش نیست. ادامه می‌دهید؟",
+            "تأیید فاکتور فروش", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+        try
+        {
+            using var response = await ApiClient.PostAsync("api/sales-invoices/" + invoice.Id + "/confirm", null);
+            await EnsureSuccessAsync(response);
+            SalesMessageText.Text = "فاکتور تأیید شد؛ موجودی انبار و حساب دریافتنی بروزرسانی شدند.";
+            await LoadSalesDataAsync();
+        }
+        catch (Exception ex) { SalesMessageText.Text = "تأیید فاکتور ناموفق بود: " + ex.Message; }
+    }
+
+    private async Task RefreshSelectedSalesInvoiceAsync(SalesInvoiceSummary invoice)
+    {
+        SalesItemsGrid.ItemsSource = await ApiClient.GetFromJsonAsync<List<SalesInvoiceItemSummary>>(
+            "api/sales-invoices/" + invoice.Id + "/items", JsonOptions) ?? [];
     }
 
     private async void RefreshPurchases_Click(object sender, RoutedEventArgs e) => await LoadPurchaseDataAsync();
@@ -577,6 +717,38 @@ public partial class MainWindow : Window
             1 => "خرید", 2 => "فروش", 3 => "مصرف تعمیر", 4 => "افزایش اصلاحی", 5 => "کاهش اصلاحی", 6 => "مرجوعی",
             7 => "ورود انتقال", 8 => "خروج انتقال", 9 => "مرجوعی به تأمین‌کننده", 10 => "مرجوعی مشتری", _ => "نامشخص"
         };
+    }
+
+
+    private sealed class SalesCustomerLookup
+    {
+        public Guid Id { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public bool IsActive { get; set; }
+        public string DisplayName => $"{FirstName} {LastName}".Trim();
+    }
+
+    private sealed class SalesInvoiceSummary
+    {
+        public Guid Id { get; set; }
+        public string? InvoiceNumber { get; set; }
+        public DateTime InvoiceDate { get; set; }
+        public decimal TotalAmount { get; set; }
+        public int Status { get; set; }
+        public string StatusTitle => Status switch
+        {
+            1 => "پیش‌نویس", 2 => "تأیید شده", 3 => "لغو شده", _ => "نامشخص"
+        };
+    }
+
+    private sealed class SalesInvoiceItemSummary
+    {
+        public Guid ProductId { get; set; }
+        public decimal Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public decimal TotalAmount { get; set; }
     }
 
     private sealed class CustomerSummary
