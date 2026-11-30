@@ -15,7 +15,9 @@ public sealed class GetFinanceAccountLedgerHandler : IRequestHandler<GetFinanceA
             throw new ArgumentException("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
         var account = await _accounts.GetByIdAsync(request.AccountId, ct) ?? throw new KeyNotFoundException("حساب یافت نشد.");
         var all = await _transactions.GetByAccountAsync(account.Id, null, null, ct);
-        var balance = all.Where(x => !request.FromDate.HasValue || x.TransactionDate.Date < request.FromDate.Value.Date).Sum(x => x.Amount);
+        var balance = request.FromDate.HasValue
+            ? all.Where(x => x.TransactionDate.Date < request.FromDate.Value.Date).Sum(x => x.Amount)
+            : 0m;
         var selected = all.Where(x => (!request.FromDate.HasValue || x.TransactionDate.Date >= request.FromDate.Value.Date) &&
             (!request.ToDate.HasValue || x.TransactionDate.Date <= request.ToDate.Value.Date)).ToList();
         var rows = new List<FinanceAccountLedgerItemDto>();
