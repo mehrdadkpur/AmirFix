@@ -895,7 +895,10 @@ public partial class MainWindow : Window
         { FinanceAccountMessageText.Text = "حساب موردنظر را انتخاب کنید."; return; }
         try
         {
-            var query = FinanceLedgerFromDate.SelectedDate is DateTime from ? "?fromDate=" + Uri.EscapeDataString(from.ToString("yyyy-MM-dd")) : "";
+            var filters = new List<string>();
+            if (FinanceLedgerFromDate.SelectedDate is DateTime from) filters.Add("fromDate=" + Uri.EscapeDataString(from.ToString("yyyy-MM-dd")));
+            if (FinanceLedgerToDate.SelectedDate is DateTime to) filters.Add("toDate=" + Uri.EscapeDataString(to.ToString("yyyy-MM-dd")));
+            var query = filters.Count == 0 ? "" : "?" + string.Join("&", filters);
             var ledger = await ApiClient.GetFromJsonAsync<FinanceAccountLedgerLookup>($"api/finance-accounts/{accountId}/ledger{query}", JsonOptions)
                 ?? throw new InvalidOperationException("گردش حساب دریافت نشد.");
             FinanceAccountLedgerGrid.ItemsSource = ledger.Transactions.Select(x => new FinanceAccountLedgerRow {
