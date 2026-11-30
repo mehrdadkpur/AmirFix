@@ -9,12 +9,16 @@ public sealed class CreateExpenseHandler : IRequestHandler<CreateExpenseCommand,
     private readonly IExpenseRepository _expenses;
     private readonly IFinancialTransactionRepository _transactions;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IFinanceAccountRepository _accounts;
+    private readonly IFinanceAccountTransactionRepository _accountTransactions;
 
-    public CreateExpenseHandler(IExpenseRepository expenses, IFinancialTransactionRepository transactions, IUnitOfWork unitOfWork)
+    public CreateExpenseHandler(IExpenseRepository expenses, IFinancialTransactionRepository transactions, IUnitOfWork unitOfWork, IFinanceAccountRepository accounts, IFinanceAccountTransactionRepository accountTransactions)
     {
         _expenses = expenses;
         _transactions = transactions;
         _unitOfWork = unitOfWork;
+        _accounts = accounts;
+        _accountTransactions = accountTransactions;
     }
 
     public async Task<Guid> Handle(CreateExpenseCommand command, CancellationToken cancellationToken)
@@ -26,8 +30,17 @@ public sealed class CreateExpenseHandler : IRequestHandler<CreateExpenseCommand,
         if (command.Amount <= 0)
             throw new ArgumentOutOfRangeException(nameof(command.Amount), "مبلغ هزینه باید بیشتر از صفر باشد.");
 
-        var expense = Expense.Create(command.Title.Trim(), command.Amount, command.ExpenseDate, command.Description?.Trim());
+        var expense = Expense.Create(command.Title.Trim(), command.Amount, command.ExpenseDate, command.Description?.Trim(), command.FinanceAccountId);
         await _expenses.AddAsync(expense, cancellationToken);
+        if (command.FinanceAccountId is Guid accountId)
+        {
+            var account = await _accounts.GetByIdAsync(accountId, cancellationToken) ?? throw new KeyNotFoundException("حساب مالی یافت نشد.");
+            if (!account.IsActive) throw new InvalidOperationException("حساب مالی غیرفعال است.");
+            account.RegisterOutflow(command.Amount);
+            _accounts.Update(account);
+            await _accountTransactions.AddAsync(FinanceAccountTransaction.Create(account.Id, -command.Amount, command.ExpenseDate,
+                FinanceAccountTransactionType.Expense, expense.Id, command.Description), cancellationToken);
+        }
         await _transactions.AddAsync(
             FinancialTransaction.Create(command.Amount, command.ExpenseDate, FinancialTransactionType.Expense, "Expense", expense.Id, command.Description?.Trim()),
             cancellationToken);
