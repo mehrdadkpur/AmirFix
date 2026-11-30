@@ -14,6 +14,7 @@ namespace AmirFix.Application.Features.Payments.Common
         PaymentDirection Direction,
         Guid PaymentMethodId,
         string? ReferenceNumber,
-        string? Description
+        string? Description,
+        Guid? FinanceAccountId
         );
 }
