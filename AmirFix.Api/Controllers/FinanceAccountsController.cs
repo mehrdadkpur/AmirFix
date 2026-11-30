@@ -13,7 +13,7 @@ namespace AmirFix.Api.Controllers;
 [Route("api/finance-accounts")]
 public sealed class FinanceAccountsController : ControllerBase
 {
-    public sealed record UpdateFinanceAccountBody(string Name, string? BankName, string? AccountNumber, string? Iban);
+    public sealed record UpdateFinanceAccountBody(string Name, AmirFix.Domain.Entities.Finance.FinanceAccountType Type, string? BankName, string? AccountNumber, string? Iban);
     public sealed record SetFinanceAccountActiveBody(bool IsActive);
 
     private readonly ISender _sender;
@@ -28,7 +28,7 @@ public sealed class FinanceAccountsController : ControllerBase
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateFinanceAccountBody body, CancellationToken ct)
-        => Ok(await _sender.Send(new UpdateFinanceAccountCommand(id, body.Name, body.BankName, body.AccountNumber, body.Iban), ct));
+        => Ok(await _sender.Send(new UpdateFinanceAccountCommand(id, body.Name, body.Type, body.BankName, body.AccountNumber, body.Iban), ct));
 
     [HttpPatch("{id:guid}/active")]
     public async Task<IActionResult> SetActive(Guid id, [FromBody] SetFinanceAccountActiveBody body, CancellationToken ct)
