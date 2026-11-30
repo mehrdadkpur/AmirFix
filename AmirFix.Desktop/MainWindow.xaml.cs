@@ -710,7 +710,7 @@ public partial class MainWindow : Window
             using var response = await ApiClient.PostAsJsonAsync("api/expenses", payload);
             await EnsureSuccessAsync(response);
             FinanceExpenseTitleInput.Clear(); FinanceExpenseAmountInput.Clear(); FinanceExpenseDescriptionInput.Clear();
-            await LoadOperationalFinanceAsync();
+            await LoadFinanceDataAsync();
             FinanceMessageText.Text = "هزینه با موفقیت ثبت شد.";
         }
         catch (Exception ex) { FinanceMessageText.Text = "ثبت هزینه ناموفق بود: " + ex.Message; }
@@ -737,7 +737,7 @@ public partial class MainWindow : Window
             using var response = await ApiClient.PostAsJsonAsync("api/incomes", payload);
             await EnsureSuccessAsync(response);
             FinanceIncomeTitleInput.Clear(); FinanceIncomeAmountInput.Clear(); FinanceIncomeDescriptionInput.Clear();
-            await LoadOperationalFinanceAsync();
+            await LoadFinanceDataAsync();
             FinanceMessageText.Text = "درآمد متفرقه با موفقیت ثبت شد.";
         }
         catch (Exception ex) { FinanceMessageText.Text = "ثبت درآمد ناموفق بود: " + ex.Message; }
