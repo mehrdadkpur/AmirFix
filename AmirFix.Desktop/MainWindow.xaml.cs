@@ -445,13 +445,20 @@ public partial class MainWindow : Window
             FinancePaymentAccountCombo.ItemsSource = accountOptions;
             FinanceExpenseAccountCombo.ItemsSource = accountOptions;
             FinanceIncomeAccountCombo.ItemsSource = accountOptions;
+            if (accountOptions.Count > 0)
+            {
+                if (FinancePaymentAccountCombo.SelectedIndex < 0) FinancePaymentAccountCombo.SelectedIndex = 0;
+                if (FinanceExpenseAccountCombo.SelectedIndex < 0) FinanceExpenseAccountCombo.SelectedIndex = 0;
+                if (FinanceIncomeAccountCombo.SelectedIndex < 0) FinanceIncomeAccountCombo.SelectedIndex = 0;
+            }
             FinanceTransferFromCombo.ItemsSource = accountOptions;
             FinanceTransferToCombo.ItemsSource = accountOptions;
             FinanceLedgerAccountCombo.ItemsSource = accountOptions;
             FinanceAccountsGrid.ItemsSource = accounts.Select(x => new FinanceAccountRow
             {
-                Name = x.Name, TypeTitle = x.Type == 1 ? "صندوق نقدی" : "حساب بانکی",
-                BankName = x.BankName, OpeningBalance = x.OpeningBalance, CurrentBalance = x.CurrentBalance,
+                Id = x.Id, Name = x.Name, Type = x.Type, TypeTitle = x.Type == 1 ? "صندوق نقدی" : "حساب بانکی",
+                BankName = x.BankName, AccountNumber = x.AccountNumber, Iban = x.Iban,
+                OpeningBalance = x.OpeningBalance, CurrentBalance = x.CurrentBalance, IsActive = x.IsActive,
                 StatusTitle = x.IsActive ? "فعال" : "غیرفعال"
             }).ToList();
             if (FinanceTransferFromCombo.SelectedIndex < 0 && accountOptions.Count > 0) FinanceTransferFromCombo.SelectedIndex = 0;
@@ -796,6 +803,51 @@ public partial class MainWindow : Window
 
     private async void RefreshFinance_Click(object sender, RoutedEventArgs e)
         => await LoadFinanceDataAsync();
+
+    private void FinanceAccountsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FinanceAccountsGrid.SelectedItem is not FinanceAccountRow account) return;
+        FinanceAccountNameInput.Text = account.Name;
+        FinanceAccountTypeCombo.SelectedIndex = account.Type == 2 ? 1 : 0;
+        FinanceAccountBankInput.Text = account.BankName ?? "";
+        FinanceAccountNumberInput.Text = account.AccountNumber ?? "";
+        FinanceAccountIbanInput.Text = account.Iban ?? "";
+        FinanceAccountOpeningInput.Text = account.OpeningBalance.ToString(CultureInfo.CurrentCulture);
+    }
+
+    private async void UpdateFinanceAccount_Click(object sender, RoutedEventArgs e)
+    {
+        if (FinanceAccountsGrid.SelectedItem is not FinanceAccountRow account)
+        { FinanceAccountMessageText.Text = "ابتدا حسابی را برای ویرایش انتخاب کنید."; return; }
+        try
+        {
+            var isBank = account.Type == 2;
+            using var response = await ApiClient.PutAsJsonAsync($"api/finance-accounts/{account.Id}", new {
+                name = FinanceAccountNameInput.Text.Trim(),
+                bankName = isBank ? FinanceAccountBankInput.Text : null,
+                accountNumber = isBank ? FinanceAccountNumberInput.Text : null,
+                iban = isBank ? FinanceAccountIbanInput.Text : null
+            });
+            await EnsureSuccessAsync(response);
+            FinanceAccountMessageText.Text = "اطلاعات حساب به‌روزرسانی شد.";
+            await LoadFinanceDataAsync();
+        }
+        catch (Exception ex) { FinanceAccountMessageText.Text = "ویرایش حساب ناموفق بود: " + ex.Message; }
+    }
+
+    private async void ToggleFinanceAccountActive_Click(object sender, RoutedEventArgs e)
+    {
+        if (FinanceAccountsGrid.SelectedItem is not FinanceAccountRow account)
+        { FinanceAccountMessageText.Text = "ابتدا حسابی را انتخاب کنید."; return; }
+        try
+        {
+            using var response = await ApiClient.PatchAsJsonAsync($"api/finance-accounts/{account.Id}/active", new { isActive = !account.IsActive });
+            await EnsureSuccessAsync(response);
+            FinanceAccountMessageText.Text = account.IsActive ? "حساب غیرفعال شد." : "حساب فعال شد.";
+            await LoadFinanceDataAsync();
+        }
+        catch (Exception ex) { FinanceAccountMessageText.Text = "تغییر وضعیت حساب ناموفق بود: " + ex.Message; }
+    }
 
     private async void CreateFinanceAccount_Click(object sender, RoutedEventArgs e)
     {
@@ -1339,6 +1391,11 @@ public partial class MainWindow : Window
     private sealed class FinanceAccountOption { public Guid Id { get; set; } public string DisplayName { get; set; } = "—"; }
     private sealed class FinanceAccountRow
     {
+        public Guid Id { get; set; }
+        public int Type { get; set; }
+        public string? AccountNumber { get; set; }
+        public string? Iban { get; set; }
+        public bool IsActive { get; set; }
         public string Name { get; set; } = "—"; public string TypeTitle { get; set; } = "—";
         public string? BankName { get; set; } public decimal OpeningBalance { get; set; }
         public decimal CurrentBalance { get; set; } public string StatusTitle { get; set; } = "—";
