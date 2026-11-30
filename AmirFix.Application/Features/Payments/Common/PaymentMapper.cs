@@ -17,7 +17,8 @@ namespace AmirFix.Application.Features.Payments.Common
                 payment.Direction,
                 payment.PaymentMethodId,
                 payment?.ReferenceNumber,
-                payment?.Description
+                payment?.Description,
+                payment.FinanceAccountId
                 );
         }
     }
