@@ -824,6 +824,7 @@ public partial class MainWindow : Window
             var isBank = account.Type == 2;
             using var response = await ApiClient.PutAsJsonAsync($"api/finance-accounts/{account.Id}", new {
                 name = FinanceAccountNameInput.Text.Trim(),
+                type = isBank ? 2 : 1,
                 bankName = isBank ? FinanceAccountBankInput.Text : null,
                 accountNumber = isBank ? FinanceAccountNumberInput.Text : null,
                 iban = isBank ? FinanceAccountIbanInput.Text : null
