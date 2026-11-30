@@ -11,6 +11,7 @@ public class Payment : BaseEntity
     public DateTime PaymentDate { get; private set; }
     public PaymentDirection Direction { get; private set; }
     public Guid PaymentMethodId { get; private set; }
+    public Guid? FinanceAccountId { get; private set; }
     public string? ReferenceNumber { get; private set; }
     public string? Description { get; private set; }
 
@@ -26,7 +27,8 @@ public class Payment : BaseEntity
         PaymentDirection direction,
         Guid method,
         string? reference = null,
-        string? description = null
+        string? description = null,
+        Guid? financeAccountId = null
         )
     {
         CustomerId = customerId;
@@ -37,6 +39,7 @@ public class Payment : BaseEntity
         PaymentDate = date;
         Direction = direction;
         PaymentMethodId= method;
+        FinanceAccountId = financeAccountId;
         ReferenceNumber = reference;
         Description = description;
 
@@ -51,7 +54,8 @@ public class Payment : BaseEntity
         PaymentDirection direction, 
         Guid method, 
         string? reference = null, 
-        string? description = null
+        string? description = null,
+        Guid? financeAccountId = null
         )
     {
         var payment = new Payment(
@@ -64,7 +68,8 @@ public class Payment : BaseEntity
             direction, 
             method, 
             reference, 
-            description);
+            description,
+            financeAccountId);
 
         return payment;
     }
