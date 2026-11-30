@@ -438,7 +438,7 @@ public partial class MainWindow : Window
             _financeReceivables = await receivablesTask ?? [];
             _financePayables = await payablesTask ?? [];
             var accounts = (await accountsTask ?? []).OrderBy(x => x.Name).ToList();
-            var accountOptions = accounts.Select(x => new FinanceAccountOption
+            var accountOptions = accounts.Where(x => x.IsActive).Select(x => new FinanceAccountOption
             {
                 Id = x.Id, DisplayName = $"{x.Name} · {ToPersianDigits(x.CurrentBalance.ToString("N0"))} ریال"
             }).ToList();
