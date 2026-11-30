@@ -10,7 +10,7 @@ public sealed class UpdateFinanceAccountHandler : IRequestHandler<UpdateFinanceA
     public async Task<FinanceAccountDto> Handle(UpdateFinanceAccountCommand request, CancellationToken ct)
     {
         var account = await _accounts.GetByIdAsync(request.Id, ct) ?? throw new KeyNotFoundException("حساب یافت نشد.");
-        account.Update(request.Name, request.BankName, request.AccountNumber, request.Iban);
+        account.Update(request.Name, request.Type, request.BankName, request.AccountNumber, request.Iban);
         _accounts.Update(account);
         await _unitOfWork.SaveChangesAsync(ct);
         return FinanceAccountDto.From(account);
