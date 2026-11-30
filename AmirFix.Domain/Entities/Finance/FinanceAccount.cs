@@ -33,6 +33,8 @@ public sealed class FinanceAccount : BaseEntity
     public void Update(string name, string? bankName, string? accountNumber, string? iban)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("نام حساب الزامی است.");
+        if (Type == FinanceAccountType.Cash && (!string.IsNullOrWhiteSpace(bankName) || !string.IsNullOrWhiteSpace(accountNumber) || !string.IsNullOrWhiteSpace(iban)))
+            throw new ArgumentException("اطلاعات بانکی فقط برای حساب بانکی قابل ثبت است.");
         Name = name.Trim(); BankName = bankName?.Trim(); AccountNumber = accountNumber?.Trim();
         Iban = iban?.Trim(); MarkAsUpdated();
     }
