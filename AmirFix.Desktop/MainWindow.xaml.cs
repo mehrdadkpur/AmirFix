@@ -821,7 +821,7 @@ public partial class MainWindow : Window
         { FinanceAccountMessageText.Text = "ابتدا حسابی را برای ویرایش انتخاب کنید."; return; }
         try
         {
-            var isBank = account.Type == 2;
+            var isBank = FinanceAccountTypeCombo.SelectedIndex == 1;
             using var response = await ApiClient.PutAsJsonAsync($"api/finance-accounts/{account.Id}", new {
                 name = FinanceAccountNameInput.Text.Trim(),
                 type = isBank ? 2 : 1,
