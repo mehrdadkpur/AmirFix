@@ -458,7 +458,7 @@
                                         <StackPanel Grid.Column="1" Margin="6,0"><TextBlock Text="شماره حساب" FontSize="10"/><TextBox x:Name="FinanceAccountNumberInput" Height="32"/></StackPanel>
                                         <StackPanel Grid.Column="2" Margin="6,0,0,0"><TextBlock Text="شماره شبا" FontSize="10"/><TextBox x:Name="FinanceAccountIbanInput" Height="32"/></StackPanel>
                                     </Grid>
-                                    <DataGrid x:Name="FinanceAccountsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30" MaxHeight="150" Margin="0,10,0,10">
+                                    <DataGrid x:Name="FinanceAccountsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30" MaxHeight="150" Margin="0,10,0,6" SelectionChanged="FinanceAccountsGrid_SelectionChanged">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="نام حساب" Binding="{Binding Name}" Width="*"/>
                                             <DataGridTextColumn Header="نوع" Binding="{Binding TypeTitle}" Width="110"/>
@@ -468,6 +468,10 @@
                                             <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusTitle}" Width="80"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
+                                        <Button Content="ذخیره ویرایش حساب انتخاب‌شده" Padding="12,5" Margin="0,0,6,0" Click="UpdateFinanceAccount_Click"/>
+                                        <Button Content="فعال/غیرفعال‌سازی حساب" Padding="12,5" Click="ToggleFinanceAccountActive_Click"/>
+                                    </StackPanel>
                                     <TextBlock Text="انتقال وجه بین حساب‌ها" FontSize="12" FontWeight="Bold" Foreground="#253247" Margin="0,4,0,6"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
