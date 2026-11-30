@@ -443,6 +443,8 @@ public partial class MainWindow : Window
                 Id = x.Id, DisplayName = $"{x.Name} · {ToPersianDigits(x.CurrentBalance.ToString("N0"))} ریال"
             }).ToList();
             FinancePaymentAccountCombo.ItemsSource = accountOptions;
+            FinanceExpenseAccountCombo.ItemsSource = accountOptions;
+            FinanceIncomeAccountCombo.ItemsSource = accountOptions;
             FinanceTransferFromCombo.ItemsSource = accountOptions;
             FinanceTransferToCombo.ItemsSource = accountOptions;
             FinanceLedgerAccountCombo.ItemsSource = accountOptions;
@@ -696,7 +698,8 @@ public partial class MainWindow : Window
         {
             var payload = new { title = FinanceExpenseTitleInput.Text.Trim(), amount,
                 expenseDate = FinanceExpenseDateInput.SelectedDate ?? DateTime.Today,
-                description = FinanceExpenseDescriptionInput.Text };
+                description = FinanceExpenseDescriptionInput.Text,
+                financeAccountId = FinanceExpenseAccountCombo.SelectedValue is Guid expenseAccountId ? expenseAccountId : (Guid?)null };
             using var response = await ApiClient.PostAsJsonAsync("api/expenses", payload);
             await EnsureSuccessAsync(response);
             FinanceExpenseTitleInput.Clear(); FinanceExpenseAmountInput.Clear(); FinanceExpenseDescriptionInput.Clear();
@@ -722,7 +725,8 @@ public partial class MainWindow : Window
         {
             var payload = new { title = FinanceIncomeTitleInput.Text.Trim(), amount,
                 incomeDate = FinanceIncomeDateInput.SelectedDate ?? DateTime.Today,
-                description = FinanceIncomeDescriptionInput.Text };
+                description = FinanceIncomeDescriptionInput.Text,
+                financeAccountId = FinanceIncomeAccountCombo.SelectedValue is Guid incomeAccountId ? incomeAccountId : (Guid?)null };
             using var response = await ApiClient.PostAsJsonAsync("api/incomes", payload);
             await EnsureSuccessAsync(response);
             FinanceIncomeTitleInput.Clear(); FinanceIncomeAmountInput.Clear(); FinanceIncomeDescriptionInput.Clear();
