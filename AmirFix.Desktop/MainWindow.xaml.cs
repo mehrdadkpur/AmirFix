@@ -429,13 +429,32 @@ public partial class MainWindow : Window
             var receivablesTask = ApiClient.GetFromJsonAsync<List<FinanceBalanceLookup>>("api/receivables", JsonOptions);
             var payablesTask = ApiClient.GetFromJsonAsync<List<FinanceBalanceLookup>>("api/payables", JsonOptions);
             var paymentsTask = ApiClient.GetFromJsonAsync<List<FinancePaymentLookup>>("api/payments", JsonOptions);
-            await Task.WhenAll(customersTask!, suppliersTask!, methodsTask!, receivablesTask!, payablesTask!, paymentsTask!);
+            var accountsTask = ApiClient.GetFromJsonAsync<List<FinanceAccountLookup>>("api/finance-accounts", JsonOptions);
+            await Task.WhenAll(customersTask!, suppliersTask!, methodsTask!, receivablesTask!, payablesTask!, paymentsTask!, accountsTask!);
 
             _financeCustomers = (await customersTask ?? []).Where(x => x.IsActive).ToList();
             _financeSuppliers = (await suppliersTask ?? []).Where(x => x.IsActive).ToList();
             var methods = (await methodsTask ?? []).Where(x => x.IsActive).ToList();
             _financeReceivables = await receivablesTask ?? [];
             _financePayables = await payablesTask ?? [];
+            var accounts = (await accountsTask ?? []).OrderBy(x => x.Name).ToList();
+            var accountOptions = accounts.Select(x => new FinanceAccountOption
+            {
+                Id = x.Id, DisplayName = $"{x.Name} · {ToPersianDigits(x.CurrentBalance.ToString("N0"))} ریال"
+            }).ToList();
+            FinancePaymentAccountCombo.ItemsSource = accountOptions;
+            FinanceTransferFromCombo.ItemsSource = accountOptions;
+            FinanceTransferToCombo.ItemsSource = accountOptions;
+            FinanceLedgerAccountCombo.ItemsSource = accountOptions;
+            FinanceAccountsGrid.ItemsSource = accounts.Select(x => new FinanceAccountRow
+            {
+                Name = x.Name, TypeTitle = x.Type == 1 ? "صندوق نقدی" : "حساب بانکی",
+                BankName = x.BankName, OpeningBalance = x.OpeningBalance, CurrentBalance = x.CurrentBalance,
+                StatusTitle = x.IsActive ? "فعال" : "غیرفعال"
+            }).ToList();
+            if (FinanceTransferFromCombo.SelectedIndex < 0 && accountOptions.Count > 0) FinanceTransferFromCombo.SelectedIndex = 0;
+            if (FinanceTransferToCombo.SelectedIndex < 0 && accountOptions.Count > 1) FinanceTransferToCombo.SelectedIndex = 1;
+            if (FinanceLedgerAccountCombo.SelectedIndex < 0 && accountOptions.Count > 0) FinanceLedgerAccountCombo.SelectedIndex = 0;
 
             FinanceMethodCombo.ItemsSource = methods;
             if (FinanceMethodCombo.SelectedIndex < 0 && methods.Count > 0)
@@ -774,6 +793,64 @@ public partial class MainWindow : Window
     private async void RefreshFinance_Click(object sender, RoutedEventArgs e)
         => await LoadFinanceDataAsync();
 
+    private async void CreateFinanceAccount_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(FinanceAccountNameInput.Text) ||
+            !decimal.TryParse(FinanceAccountOpeningInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var openingBalance))
+        { FinanceAccountMessageText.Text = "نام حساب و موجودی اولیه معتبر را وارد کنید."; return; }
+        var isBank = FinanceAccountTypeCombo.SelectedIndex == 1;
+        try
+        {
+            var payload = new { name = FinanceAccountNameInput.Text.Trim(), type = isBank ? 2 : 1, openingBalance,
+                bankName = isBank ? FinanceAccountBankInput.Text : null,
+                accountNumber = isBank ? FinanceAccountNumberInput.Text : null,
+                iban = isBank ? FinanceAccountIbanInput.Text : null };
+            using var response = await ApiClient.PostAsJsonAsync("api/finance-accounts", payload);
+            await EnsureSuccessAsync(response);
+            FinanceAccountNameInput.Clear(); FinanceAccountBankInput.Clear(); FinanceAccountNumberInput.Clear();
+            FinanceAccountIbanInput.Clear(); FinanceAccountOpeningInput.Text = "0";
+            FinanceAccountMessageText.Text = "حساب مالی ایجاد شد.";
+            await LoadFinanceDataAsync();
+        }
+        catch (Exception ex) { FinanceAccountMessageText.Text = "ایجاد حساب ناموفق بود: " + ex.Message; }
+    }
+
+    private async void TransferFinanceAccount_Click(object sender, RoutedEventArgs e)
+    {
+        if (FinanceTransferFromCombo.SelectedValue is not Guid fromId || FinanceTransferToCombo.SelectedValue is not Guid toId ||
+            !decimal.TryParse(FinanceTransferAmountInput.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount) ||
+            amount <= 0 || fromId == toId)
+        { FinanceAccountMessageText.Text = "حساب مبدأ، مقصد متفاوت و مبلغ معتبر را انتخاب کنید."; return; }
+        try
+        {
+            using var response = await ApiClient.PostAsJsonAsync("api/finance-accounts/transfer", new {
+                fromAccountId = fromId, toAccountId = toId, amount, transferDate = DateTime.Today, description = "انتقال وجه داخلی" });
+            await EnsureSuccessAsync(response);
+            FinanceTransferAmountInput.Clear();
+            FinanceAccountMessageText.Text = "انتقال وجه ثبت شد؛ این عملیات درآمد یا هزینه محسوب نمی‌شود.";
+            await LoadFinanceDataAsync();
+        }
+        catch (Exception ex) { FinanceAccountMessageText.Text = "انتقال وجه ناموفق بود: " + ex.Message; }
+    }
+
+    private async void LoadFinanceAccountLedger_Click(object sender, RoutedEventArgs e)
+    {
+        if (FinanceLedgerAccountCombo.SelectedValue is not Guid accountId)
+        { FinanceAccountMessageText.Text = "حساب موردنظر را انتخاب کنید."; return; }
+        try
+        {
+            var query = FinanceLedgerFromDate.SelectedDate is DateTime from ? "?fromDate=" + Uri.EscapeDataString(from.ToString("yyyy-MM-dd")) : "";
+            var ledger = await ApiClient.GetFromJsonAsync<FinanceAccountLedgerLookup>($"api/finance-accounts/{accountId}/ledger{query}", JsonOptions)
+                ?? throw new InvalidOperationException("گردش حساب دریافت نشد.");
+            FinanceAccountLedgerGrid.ItemsSource = ledger.Transactions.Select(x => new FinanceAccountLedgerRow {
+                TransactionDate = x.TransactionDate, Amount = x.Amount, Balance = x.Balance, Description = x.Description,
+                TypeTitle = x.Type switch { 1 => "موجودی اولیه", 2 => "دریافت مشتری", 3 => "پرداخت تأمین‌کننده", 4 => "درآمد متفرقه", 5 => "هزینه", 6 => "انتقال ورودی", 7 => "انتقال خروجی", _ => "سایر" }
+            }).ToList();
+            FinanceAccountMessageText.Text = $"گردش حساب {ledger.AccountName} · مانده جاری {ToPersianDigits(ledger.CurrentBalance.ToString("N0"))} ریال";
+        }
+        catch (Exception ex) { FinanceAccountMessageText.Text = "دریافت گردش حساب ناموفق بود: " + ex.Message; }
+    }
+
     private async void SaveFinancePayment_Click(object sender, RoutedEventArgs e)
     {
         var inbound = FinanceDirectionCombo.SelectedIndex == 0;
@@ -818,7 +895,8 @@ public partial class MainWindow : Window
                 referenceNumber = FinanceReferenceInput.Text,
                 description = FinanceDescriptionInput.Text,
                 receivableId = inbound ? balanceId : (Guid?)null,
-                payableId = inbound ? (Guid?)null : balanceId
+                payableId = inbound ? (Guid?)null : balanceId,
+                financeAccountId = FinancePaymentAccountCombo.SelectedValue is Guid accountId ? accountId : (Guid?)null
             };
             using var response = await ApiClient.PostAsJsonAsync("api/payments", payload);
             await EnsureSuccessAsync(response);
@@ -1240,6 +1318,41 @@ public partial class MainWindow : Window
         public CashFlowReportLookup CashFlow { get; set; } = new();
         public ProfitLossReportLookup ProfitLoss { get; set; } = new();
         public DueReportLookup Due { get; set; } = new();
+    }
+
+    private sealed class FinanceAccountLookup
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = "—";
+        public int Type { get; set; }
+        public string? BankName { get; set; }
+        public string? AccountNumber { get; set; }
+        public string? Iban { get; set; }
+        public decimal OpeningBalance { get; set; }
+        public decimal CurrentBalance { get; set; }
+        public bool IsActive { get; set; }
+    }
+    private sealed class FinanceAccountOption { public Guid Id { get; set; } public string DisplayName { get; set; } = "—"; }
+    private sealed class FinanceAccountRow
+    {
+        public string Name { get; set; } = "—"; public string TypeTitle { get; set; } = "—";
+        public string? BankName { get; set; } public decimal OpeningBalance { get; set; }
+        public decimal CurrentBalance { get; set; } public string StatusTitle { get; set; } = "—";
+    }
+    private sealed class FinanceAccountLedgerLookup
+    {
+        public string AccountName { get; set; } = "—"; public decimal CurrentBalance { get; set; }
+        public List<FinanceAccountLedgerItemLookup> Transactions { get; set; } = [];
+    }
+    private sealed class FinanceAccountLedgerItemLookup
+    {
+        public DateTime TransactionDate { get; set; } public int Type { get; set; }
+        public decimal Amount { get; set; } public decimal Balance { get; set; } public string? Description { get; set; }
+    }
+    private sealed class FinanceAccountLedgerRow
+    {
+        public DateTime TransactionDate { get; set; } public string TypeTitle { get; set; } = "—";
+        public decimal Amount { get; set; } public decimal Balance { get; set; } public string? Description { get; set; }
     }
 
     private sealed class ProfitLossReportLookup
