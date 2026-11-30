@@ -16,8 +16,6 @@ public sealed class FinanceAccountsController : ControllerBase
     public sealed record UpdateFinanceAccountBody(string Name, string? BankName, string? AccountNumber, string? Iban);
     public sealed record SetFinanceAccountActiveBody(bool IsActive);
 
-
-{
     private readonly ISender _sender;
     public FinanceAccountsController(ISender sender) => _sender = sender;
 
