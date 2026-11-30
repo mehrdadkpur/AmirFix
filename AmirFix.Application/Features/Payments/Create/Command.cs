@@ -13,4 +13,4 @@ public sealed record CreatePaymentCommand(
     string? ReferenceNumber, 
     string? Description, 
     Guid? ReceivableId, 
-    Guid? PayableId) : IRequest<PaymentDto>;
+    Guid? PayableId, Guid? FinanceAccountId = null) : IRequest<PaymentDto>;
