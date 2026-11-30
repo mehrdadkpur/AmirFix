@@ -13,6 +13,8 @@ public sealed class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand,
     private readonly IPayableRepository _payableRepository;
     private readonly IFinancialTransactionRepository _transactionRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IFinanceAccountRepository _accounts;
+    private readonly IFinanceAccountTransactionRepository _accountTransactions;
 
     public CreatePaymentHandler(
         IPaymentRepository payments,
@@ -20,7 +22,9 @@ public sealed class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand,
         IReceivableRepository receivables,
         IPayableRepository payables,
         IFinancialTransactionRepository transactions,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IFinanceAccountRepository accounts,
+        IFinanceAccountTransactionRepository accountTransactions)
     {
         _paymentRepository = payments;
         _paymentMethodRepository = paymentMethods;
@@ -28,6 +32,8 @@ public sealed class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand,
         _payableRepository = payables;
         _transactionRepository = transactions;
         _unitOfWork = unitOfWork;
+        _accounts = accounts;
+        _accountTransactions = accountTransactions;
     }
 
     public async Task<PaymentDto> Handle(CreatePaymentCommand request, CancellationToken cancellationToken)
@@ -87,6 +93,17 @@ public sealed class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand,
             _payableRepository.Update(payable);
         }
 
+        FinanceAccount? financeAccount = null;
+        if (request.FinanceAccountId is Guid accountId)
+        {
+            financeAccount = await _accounts.GetByIdAsync(accountId, cancellationToken)
+                ?? throw new KeyNotFoundException("Finance account not found.");
+            if (!financeAccount.IsActive) throw new InvalidOperationException("The selected finance account is inactive.");
+            if (request.Direction == PaymentDirection.Inbound) financeAccount.RegisterInflow(request.Amount);
+            else financeAccount.RegisterOutflow(request.Amount);
+            _accounts.Update(financeAccount);
+        }
+
         var payment = Payment.Create(
             request.CustomerId,
             request.SupplierId,
@@ -97,7 +114,8 @@ public sealed class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand,
             request.Direction,
             request.PaymentMethodId,
             request.ReferenceNumber,
-            request.Description);
+            request.Description,
+            request.FinanceAccountId);
 
         await _paymentRepository.AddAsync(payment, cancellationToken);
 
@@ -114,6 +132,20 @@ public sealed class CreatePaymentHandler : IRequestHandler<CreatePaymentCommand,
                 payment.Id,
                 request.Description),
             cancellationToken);
+
+        if (financeAccount is not null)
+        {
+            var accountType = request.Direction == PaymentDirection.Inbound
+                ? FinanceAccountTransactionType.CustomerReceipt
+                : FinanceAccountTransactionType.SupplierPayment;
+            await _accountTransactions.AddAsync(FinanceAccountTransaction.Create(
+                financeAccount.Id,
+                request.Direction == PaymentDirection.Inbound ? request.Amount : -request.Amount,
+                request.PaymentDate,
+                accountType,
+                payment.Id,
+                request.Description), cancellationToken);
+        }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return payment.ToDto();
