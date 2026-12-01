@@ -279,10 +279,17 @@ public partial class MainWindow : Window
             var warehousesTask = ApiClient.GetFromJsonAsync<List<LookupItem>>("api/warehouses", JsonOptions);
             var productsTask = ApiClient.GetFromJsonAsync<List<ProductSummary>>("api/products", JsonOptions);
             var stocksTask = ApiClient.GetFromJsonAsync<List<InventoryStockSummary>>("api/stocks", JsonOptions);
-            await Task.WhenAll(warehousesTask!, productsTask!, stocksTask!);
+            var summaryTask = ApiClient.GetFromJsonAsync<InventoryStockReportSummary>("api/stocks/summary", JsonOptions);
+            await Task.WhenAll(warehousesTask!, productsTask!, stocksTask!, summaryTask!);
             var warehouses = await warehousesTask ?? [];
             var products = await productsTask ?? [];
             _inventoryStocks = await stocksTask ?? [];
+            var stockSummary = await summaryTask ?? new InventoryStockReportSummary();
+            InventoryStockCountText.Text = ToPersianDigits(stockSummary.StockItemCount);
+            InventoryLowStockCountText.Text = ToPersianDigits(stockSummary.LowStockCount);
+            InventoryOutOfStockCountText.Text = ToPersianDigits(stockSummary.OutOfStockCount);
+            InventoryEstimatedValueText.Text = ToPersianDigits(stockSummary.EstimatedInventoryValue.ToString("N0"));
+            InventoryAlertsGrid.ItemsSource = stockSummary.Alerts;
             InventoryWarehouseFilter.ItemsSource = warehouses;
             InventoryProductFilter.ItemsSource = products;
             TransferSourceWarehouse.ItemsSource = warehouses.Where(x => x.IsActive).ToList();
@@ -1285,6 +1292,33 @@ public partial class MainWindow : Window
         public decimal TotalAmount { get; set; }
     }
 
+
+    private sealed class InventoryStockReportSummary
+    {
+        public int StockItemCount { get; set; }
+        public int LowStockCount { get; set; }
+        public int OutOfStockCount { get; set; }
+        public decimal TotalQuantity { get; set; }
+        public decimal EstimatedInventoryValue { get; set; }
+        public List<InventoryStockAlertSummary> Alerts { get; set; } = [];
+    }
+
+    private sealed class InventoryStockAlertSummary
+    {
+        public Guid StockId { get; set; }
+        public Guid WarehouseId { get; set; }
+        public Guid ProductId { get; set; }
+        public string WarehouseName { get; set; } = "—";
+        public string ProductName { get; set; } = "—";
+        public string ProductCode { get; set; } = "—";
+        public decimal Quantity { get; set; }
+        public decimal MinimumQuantity { get; set; }
+        public decimal SuggestedReplenishmentQuantity { get; set; }
+        public decimal CurrentPurchasePrice { get; set; }
+        public decimal EstimatedStockValue { get; set; }
+        public bool IsOutOfStock { get; set; }
+        public string StatusTitle => IsOutOfStock ? "ناموجود" : "زیر حداقل";
+    }
 
     private sealed class InventoryStockSummary
     {
