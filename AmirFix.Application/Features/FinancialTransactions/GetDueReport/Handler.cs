@@ -7,11 +7,16 @@ public sealed class GetDueReportHandler : IRequestHandler<GetDueReportQuery, Due
 {
     private readonly IReceivableRepository _receivables;
     private readonly IPayableRepository _payables;
+    private readonly ICustomerRepository _customers;
+    private readonly ISupplierRepository _suppliers;
 
-    public GetDueReportHandler(IReceivableRepository receivables, IPayableRepository payables)
+    public GetDueReportHandler(IReceivableRepository receivables, IPayableRepository payables,
+        ICustomerRepository customers, ISupplierRepository suppliers)
     {
         _receivables = receivables;
         _payables = payables;
+        _customers = customers;
+        _suppliers = suppliers;
     }
 
     public async Task<DueReportDto> Handle(GetDueReportQuery request, CancellationToken cancellationToken)
@@ -21,12 +26,17 @@ public sealed class GetDueReportHandler : IRequestHandler<GetDueReportQuery, Due
             .Where(x => x.Amount > x.PaidAmount).ToList();
         var payables = (await _payables.GetAllAsync(cancellationToken))
             .Where(x => x.Amount > x.PaidAmount).ToList();
+        var customersTask = _customers.GetAllAsync(cancellationToken);
+        var suppliersTask = _suppliers.GetAllAsync(cancellationToken);
+        await Task.WhenAll(customersTask, suppliersTask);
+        var customerNames = customersTask.Result.ToDictionary(x => x.Id, x => $"{x.FirstName} {x.LastName}".Trim());
+        var supplierNames = suppliersTask.Result.ToDictionary(x => x.Id, x => x.Name);
 
         var items = receivables.Select(x => new DueItemDto(
-                x.Id, "دریافتنی", x.CustomerId, x.Amount, x.PaidAmount,
+                x.Id, "دریافتنی", x.CustomerId, customerNames.GetValueOrDefault(x.CustomerId, "مشتری حذف‌شده"), x.Amount, x.PaidAmount,
                 x.Amount - x.PaidAmount, x.DueDate, Math.Max(0, (asOf - x.DueDate.Date).Days), x.Description))
             .Concat(payables.Select(x => new DueItemDto(
-                x.Id, "پرداختنی", x.SupplierId, x.Amount, x.PaidAmount,
+                x.Id, "پرداختنی", x.SupplierId, supplierNames.GetValueOrDefault(x.SupplierId, "تأمین‌کننده حذف‌شده"), x.Amount, x.PaidAmount,
                 x.Amount - x.PaidAmount, x.DueDate, Math.Max(0, (asOf - x.DueDate.Date).Days), x.Description)))
             .OrderByDescending(x => x.DaysOverdue)
             .ThenBy(x => x.DueDate)
