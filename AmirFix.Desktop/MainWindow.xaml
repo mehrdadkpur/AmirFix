@@ -63,39 +63,97 @@
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Text="منوی اصلی" Foreground="#73839A" FontSize="11" Margin="26,0,0,8"/>
-                    <Button Style="{StaticResource NavButton}" Tag="dashboard" Click="Navigation_Click" Background="#293A55" Foreground="White"><StackPanel Orientation="Horizontal"><TextBlock Text="▦" FontSize="17" Width="30"/><TextBlock Text="داشبورد"/></StackPanel></Button>
-                    <Button Style="{StaticResource NavButton}" Tag="repairs" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⚒" FontSize="17" Width="30"/><TextBlock Text="مدیریت تعمیرات"/></StackPanel></Button>
-                    <Button Style="{StaticResource NavButton}" Tag="sales" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="▤" FontSize="17" Width="30"/><TextBlock Text="فروش و فاکتورها"/></StackPanel></Button>
-                    <Button Style="{StaticResource NavButton}" Tag="inventory" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="▣" FontSize="17" Width="30"/><TextBlock Text="انبار و کالا"/></StackPanel></Button>
-                    <Button Style="{StaticResource NavButton}" Tag="purchases" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⇩" FontSize="17" Width="30"/><TextBlock Text="خرید و تأمین‌کنندگان"/></StackPanel></Button>
-                    <Button Style="{StaticResource NavButton}" Tag="customers" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="♙" FontSize="17" Width="30"/><TextBlock Text="مشتریان"/></StackPanel></Button>
-                    <Button Style="{StaticResource NavButton}" Tag="finance" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="◈" FontSize="17" Width="30"/><TextBlock Text="امور مالی"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="dashboard" Click="Navigation_Click" Background="#293A55" Foreground="White">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▦" FontSize="17" Width="30"/>
+                            <TextBlock Text="داشبورد"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Tag="repairs" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚒" FontSize="17" Width="30"/>
+                            <TextBlock Text="مدیریت تعمیرات"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Tag="sales" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▤" FontSize="17" Width="30"/>
+                            <TextBlock Text="فروش و فاکتورها"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Tag="inventory" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▣" FontSize="17" Width="30"/>
+                            <TextBlock Text="انبار و کالا"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Tag="purchases" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⇩" FontSize="17" Width="30"/>
+                            <TextBlock Text="خرید و تأمین‌کنندگان"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Tag="customers" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="♙" FontSize="17" Width="30"/>
+                            <TextBlock Text="مشتریان"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Tag="finance" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="◈" FontSize="17" Width="30"/>
+                            <TextBlock Text="امور مالی"/>
+                        </StackPanel>
+                    </Button>
                     <TextBlock Text="مدیریت سیستم" Foreground="#73839A" FontSize="11" Margin="26,26,0,8"/>
-                    <Button Style="{StaticResource NavButton}" Tag="reports" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="▥" FontSize="17" Width="30"/><TextBlock Text="گزارش‌ها"/></StackPanel></Button>
-                    <Button Style="{StaticResource NavButton}" Tag="settings" Click="Navigation_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="⚙" FontSize="17" Width="30"/><TextBlock Text="تنظیمات"/></StackPanel></Button>
+                    <Button Style="{StaticResource NavButton}" Tag="reports" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▥" FontSize="17" Width="30"/>
+                            <TextBlock Text="گزارش‌ها"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource NavButton}" Tag="settings" Click="Navigation_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚙" FontSize="17" Width="30"/>
+                            <TextBlock Text="تنظیمات"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Margin="18,18,18,22" Padding="12" Background="#22334D" CornerRadius="11">
-                    <StackPanel><TextBlock Text="داشبورد متصل به API" Foreground="#A9B7C9" FontSize="11"/><TextBlock Text="AmirFix Desktop · 0.2" Foreground="White" FontSize="12" Margin="0,5,0,0"/></StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="داشبورد متصل به API" Foreground="#A9B7C9" FontSize="11"/>
+                        <TextBlock Text="AmirFix Desktop · 0.2" Foreground="White" FontSize="12" Margin="0,5,0,0"/>
+                    </StackPanel>
                 </Border>
             </DockPanel>
         </Border>
 
         <Grid Grid.Column="1" Margin="30,24,30,26">
-            <Grid.RowDefinitions><RowDefinition Height="66"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="66"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
             <Grid Grid.Row="0" Margin="0,0,0,18">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="PageTitle" Text="داشبورد" FontSize="23" FontWeight="Bold" Foreground="#1C293B"/>
                     <TextBlock x:Name="PageSubtitle" Text="نمای کلی عملکرد مجموعه در یک نگاه" FontSize="12" Foreground="#8490A0" Margin="0,4,0,0"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock x:Name="ApiStatusText" Text="در حال اتصال..." Foreground="#8994A3" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <Border Background="White" BorderBrush="#E7EBF1" BorderThickness="1" CornerRadius="10" Padding="13,9" Margin="0,0,10,0"><TextBlock Text="●  انبار مرکزی" Foreground="#536174" FontSize="12"/></Border>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="204,0,0,0">
+                    <Border Background="White" BorderBrush="#E7EBF1" BorderThickness="1" CornerRadius="10" Padding="13,9" Margin="0,0,10,0">
+                        <TextBlock Text="●  انبار مرکزی" Foreground="#536174" FontSize="12"/>
+                    </Border>
                     <Border Background="White" BorderBrush="#E7EBF1" BorderThickness="1" CornerRadius="10" Padding="12,8">
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="30" Height="30" CornerRadius="15" Background="#E8EEFC"><TextBlock Text="م" Foreground="#3867D6" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center"><TextBlock Text="مدیر سیستم" FontSize="12" FontWeight="SemiBold" Foreground="#263449"/><TextBlock Text="دسترسی کامل" FontSize="10" Foreground="#8994A3"/></StackPanel>
+                            <Border Width="30" Height="30" CornerRadius="15" Background="#E8EEFC">
+                                <TextBlock Text="م" Foreground="#3867D6" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,3,0,0"/>
+                            </Border>
+                            <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="مدیر سیستم" FontSize="12" FontWeight="SemiBold" Foreground="#263449"/>
+                                <TextBlock Text="دسترسی کامل" FontSize="10" Foreground="#8994A3"/>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
+                    <TextBlock x:Name="ApiStatusText" Text="در حال اتصال..." Foreground="#8994A3" FontSize="11" Height="22"/>
                 </StackPanel>
             </Grid>
 
@@ -103,24 +161,76 @@
                 <Grid>
                     <StackPanel x:Name="DashboardPanel">
                         <Grid Margin="0,0,0,18">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="سفارش‌های تعمیر فعال" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="ActiveRepairsValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="نمایش اطلاعات زنده سفارش‌ها" Foreground="#D18A35" FontSize="11"/></StackPanel></Border>
-                            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="5,0"><StackPanel><TextBlock Text="فروش امروز" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="TodaySalesValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="اتصال ماژول فروش در مرحله بعد" Foreground="#8994A3" FontSize="11"/></StackPanel></Border>
-                            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="5,0"><StackPanel><TextBlock Text="موجودی کالاها" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="StockQuantityValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="مجموع واحدهای موجودی" Foreground="#8994A3" FontSize="11"/></StackPanel></Border>
-                            <Border Grid.Column="3" Style="{StaticResource Card}" Margin="10,0,0,0"><StackPanel><TextBlock Text="مشتریان ثبت‌شده" Foreground="#7E8A9A" FontSize="12"/><TextBlock x:Name="CustomersValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/><TextBlock Text="تعداد مشتریان ثبت‌شده" Foreground="#269B76" FontSize="11"/></StackPanel></Border>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="سفارش‌های تعمیر فعال" Foreground="#7E8A9A" FontSize="12"/>
+                                    <TextBlock x:Name="ActiveRepairsValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/>
+                                    <TextBlock Text="نمایش اطلاعات زنده سفارش‌ها" Foreground="#D18A35" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="5,0">
+                                <StackPanel>
+                                    <TextBlock Text="فروش امروز" Foreground="#7E8A9A" FontSize="12"/>
+                                    <TextBlock x:Name="TodaySalesValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/>
+                                    <TextBlock Text="اتصال ماژول فروش در مرحله بعد" Foreground="#8994A3" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="5,0">
+                                <StackPanel>
+                                    <TextBlock Text="موجودی کالاها" Foreground="#7E8A9A" FontSize="12"/>
+                                    <TextBlock x:Name="StockQuantityValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/>
+                                    <TextBlock Text="مجموع واحدهای موجودی" Foreground="#8994A3" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" Style="{StaticResource Card}" Margin="10,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="مشتریان ثبت‌شده" Foreground="#7E8A9A" FontSize="12"/>
+                                    <TextBlock x:Name="CustomersValue" Text="—" Foreground="#1E2B3D" FontSize="29" FontWeight="Bold" Margin="0,10,0,3"/>
+                                    <TextBlock Text="تعداد مشتریان ثبت‌شده" Foreground="#269B76" FontSize="11"/>
+                                </StackPanel>
+                            </Border>
                         </Grid>
 
                         <Grid Margin="0,0,0,18">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.55*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0">
                                 <StackPanel>
                                     <TextBlock Text="دسترسی سریع" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
                                     <TextBlock Text="عملیات پرکاربرد روزانه" FontSize="11" Foreground="#8A95A4" Margin="0,4,0,16"/>
                                     <UniformGrid Columns="4">
-                                        <Button Background="#EEF3FF" Foreground="#315FC4" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت پذیرش تعمیر"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="پذیرش تعمیر" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
-                                        <Button Background="#EAF7F1" Foreground="#25835F" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت فاکتور فروش"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="فاکتور فروش" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
-                                        <Button Background="#FFF5E8" Foreground="#B7792D" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت خرید جدید"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="ثبت خرید" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
-                                        <Button Background="#F2EEFF" Foreground="#7354B7" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="افزودن کالای جدید"><StackPanel><TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/><TextBlock Text="افزودن کالا" FontSize="11" Margin="0,5,0,0"/></StackPanel></Button>
+                                        <Button Background="#EEF3FF" Foreground="#315FC4" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت پذیرش تعمیر">
+                                            <StackPanel>
+                                                <TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="پذیرش تعمیر" FontSize="11" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Background="#EAF7F1" Foreground="#25835F" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت فاکتور فروش">
+                                            <StackPanel>
+                                                <TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="فاکتور فروش" FontSize="11" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Background="#FFF5E8" Foreground="#B7792D" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="ثبت خرید جدید">
+                                            <StackPanel>
+                                                <TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="ثبت خرید" FontSize="11" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Background="#F2EEFF" Foreground="#7354B7" Padding="10" Margin="4" Height="76" Click="QuickAction_Click" Tag="افزودن کالای جدید">
+                                            <StackPanel>
+                                                <TextBlock Text="＋" FontSize="22" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="افزودن کالا" FontSize="11" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Button>
                                     </UniformGrid>
                                 </StackPanel>
                             </Border>
@@ -128,11 +238,32 @@
                                 <StackPanel>
                                     <TextBlock Text="وضعیت سفارش‌های تعمیر" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
                                     <TextBlock Text="بر اساس وضعیت جاری" FontSize="11" Foreground="#8A95A4" Margin="0,4,0,16"/>
-                                    <Grid Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="در انتظار بررسی" Foreground="#657184" FontSize="12"/><TextBlock x:Name="WaitingRepairsValue" Grid.Column="1" Text="—" FontWeight="Bold" Foreground="#D18A35"/></Grid>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="در انتظار بررسی" Foreground="#657184" FontSize="12"/>
+                                        <TextBlock x:Name="WaitingRepairsValue" Grid.Column="1" Text="—" FontWeight="Bold" Foreground="#D18A35"/>
+                                    </Grid>
                                     <ProgressBar Value="29" Maximum="100" Height="6" Margin="0,7,0,12" Foreground="#E5A64C" Background="#F4F0E9"/>
-                                    <Grid Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="در حال تعمیر" Foreground="#657184" FontSize="12"/><TextBlock x:Name="InProgressRepairsValue" Grid.Column="1" Text="—" FontWeight="Bold" Foreground="#3867D6"/></Grid>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="در حال تعمیر" Foreground="#657184" FontSize="12"/>
+                                        <TextBlock x:Name="InProgressRepairsValue" Grid.Column="1" Text="—" FontWeight="Bold" Foreground="#3867D6"/>
+                                    </Grid>
                                     <ProgressBar Value="43" Maximum="100" Height="6" Margin="0,7,0,12" Foreground="#6689E0" Background="#EEF1F8"/>
-                                    <Grid Margin="0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="آماده تحویل" Foreground="#657184" FontSize="12"/><TextBlock x:Name="ReadyRepairsValue" Grid.Column="1" Text="—" FontWeight="Bold" Foreground="#269B76"/></Grid>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="آماده تحویل" Foreground="#657184" FontSize="12"/>
+                                        <TextBlock x:Name="ReadyRepairsValue" Grid.Column="1" Text="—" FontWeight="Bold" Foreground="#269B76"/>
+                                    </Grid>
                                     <ProgressBar Value="29" Maximum="100" Height="6" Margin="0,7,0,0" Foreground="#55B58F" Background="#EAF4EF"/>
                                 </StackPanel>
                             </Border>
@@ -141,16 +272,63 @@
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <Grid Margin="0,0,0,16">
-                                    <StackPanel><TextBlock Text="هشدار کمبود موجودی" FontSize="15" FontWeight="Bold" Foreground="#253247"/><TextBlock Text="کالاهایی که موجودی آن‌ها به حداقل تعریف‌شده رسیده است" FontSize="11" Foreground="#8A95A4" Margin="0,4,0,0"/></StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="هشدار کمبود موجودی" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
+                                        <TextBlock Text="کالاهایی که موجودی آن‌ها به حداقل تعریف‌شده رسیده است" FontSize="11" Foreground="#8A95A4" Margin="0,4,0,0"/>
+                                    </StackPanel>
                                     <Button Content="مشاهده همه کالاها  ←" HorizontalAlignment="Left" VerticalAlignment="Center" Background="#EEF3FF" Foreground="#3867D6" Padding="12,8" Click="QuickAction_Click" Tag="فهرست کالاها"/>
                                 </Grid>
-                                <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="نام کالا" Style="{StaticResource TableHeader}"/><TextBlock Grid.Column="1" Text="کد کالا" Style="{StaticResource TableHeader}"/><TextBlock Grid.Column="2" Text="موجودی فعلی" Style="{StaticResource TableHeader}"/><TextBlock Grid.Column="3" Text="حداقل موجودی" Style="{StaticResource TableHeader}"/></Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="نام کالا" Style="{StaticResource TableHeader}"/>
+                                    <TextBlock Grid.Column="1" Text="کد کالا" Style="{StaticResource TableHeader}"/>
+                                    <TextBlock Grid.Column="2" Text="موجودی فعلی" Style="{StaticResource TableHeader}"/>
+                                    <TextBlock Grid.Column="3" Text="حداقل موجودی" Style="{StaticResource TableHeader}"/>
+                                </Grid>
                                 <Border Height="1" Background="#EDF0F4"/>
-                                <Grid Margin="0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock x:Name="LowStockName1" Text="در انتظار دریافت اطلاعات..." FontSize="12" Foreground="#344256"/><TextBlock x:Name="LowStockCode1" Grid.Column="1" Text="—" FontSize="12" Foreground="#7D8999"/><TextBlock x:Name="LowStockQuantity1" Grid.Column="2" Text="—" FontSize="12" Foreground="#D18A35" FontWeight="SemiBold"/><TextBlock x:Name="LowStockMinimum1" Grid.Column="3" Text="—" FontSize="12" Foreground="#7D8999"/></Grid>
+                                <Grid Margin="0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LowStockName1" Text="در انتظار دریافت اطلاعات..." FontSize="12" Foreground="#344256"/>
+                                    <TextBlock x:Name="LowStockCode1" Grid.Column="1" Text="—" FontSize="12" Foreground="#7D8999"/>
+                                    <TextBlock x:Name="LowStockQuantity1" Grid.Column="2" Text="—" FontSize="12" Foreground="#D18A35" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="LowStockMinimum1" Grid.Column="3" Text="—" FontSize="12" Foreground="#7D8999"/>
+                                </Grid>
                                 <Border Height="1" Background="#F0F2F5"/>
-                                <Grid Margin="0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock x:Name="LowStockName2" Text="—" FontSize="12" Foreground="#344256"/><TextBlock x:Name="LowStockCode2" Grid.Column="1" Text="—" FontSize="12" Foreground="#7D8999"/><TextBlock x:Name="LowStockQuantity2" Grid.Column="2" Text="—" FontSize="12" Foreground="#D18A35" FontWeight="SemiBold"/><TextBlock x:Name="LowStockMinimum2" Grid.Column="3" Text="—" FontSize="12" Foreground="#7D8999"/></Grid>
+                                <Grid Margin="0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LowStockName2" Text="—" FontSize="12" Foreground="#344256"/>
+                                    <TextBlock x:Name="LowStockCode2" Grid.Column="1" Text="—" FontSize="12" Foreground="#7D8999"/>
+                                    <TextBlock x:Name="LowStockQuantity2" Grid.Column="2" Text="—" FontSize="12" Foreground="#D18A35" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="LowStockMinimum2" Grid.Column="3" Text="—" FontSize="12" Foreground="#7D8999"/>
+                                </Grid>
                                 <Border Height="1" Background="#F0F2F5"/>
-                                <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock x:Name="LowStockName3" Text="—" FontSize="12" Foreground="#344256"/><TextBlock x:Name="LowStockCode3" Grid.Column="1" Text="—" FontSize="12" Foreground="#7D8999"/><TextBlock x:Name="LowStockQuantity3" Grid.Column="2" Text="—" FontSize="12" Foreground="#D45D5D" FontWeight="SemiBold"/><TextBlock x:Name="LowStockMinimum3" Grid.Column="3" Text="—" FontSize="12" Foreground="#7D8999"/></Grid>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="LowStockName3" Text="—" FontSize="12" Foreground="#344256"/>
+                                    <TextBlock x:Name="LowStockCode3" Grid.Column="1" Text="—" FontSize="12" Foreground="#7D8999"/>
+                                    <TextBlock x:Name="LowStockQuantity3" Grid.Column="2" Text="—" FontSize="12" Foreground="#D45D5D" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="LowStockMinimum3" Grid.Column="3" Text="—" FontSize="12" Foreground="#7D8999"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -168,14 +346,34 @@
                                 <StackPanel>
                                     <TextBlock Text="ایجاد فاکتور فروش" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,10"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="مشتری" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="SalesCustomerCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="انبار مبدأ" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="SalesWarehouseCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
-                                        <StackPanel Grid.Column="2" Margin="8,0"><TextBlock Text="شماره فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><TextBox x:Name="SalesInvoiceNumberInput" Height="34" Padding="8,5" VerticalContentAlignment="Center"/></StackPanel>
-                                        <StackPanel Grid.Column="3" Margin="8,0,0,0"><TextBlock Text="تاریخ فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><DatePicker x:Name="SalesInvoiceDateInput" Height="34"/></StackPanel>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="مشتری" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <ComboBox x:Name="SalesCustomerCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="8,0">
+                                            <TextBlock Text="انبار مبدأ" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <ComboBox x:Name="SalesWarehouseCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="8,0">
+                                            <TextBlock Text="شماره فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <TextBox x:Name="SalesInvoiceNumberInput" Height="34" Padding="8,5" VerticalContentAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3" Margin="8,0,0,0">
+                                            <TextBlock Text="تاریخ فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <DatePicker x:Name="SalesInvoiceDateInput" Height="34"/>
+                                        </StackPanel>
                                     </Grid>
                                     <Grid Margin="0,10,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
                                         <TextBox x:Name="SalesInvoiceNotesInput" Height="34" Padding="8,5" VerticalContentAlignment="Center" ToolTip="توضیحات (اختیاری)"/>
                                         <Button Grid.Column="1" Content="ایجاد فاکتور" Padding="20,7" Margin="10,0,0,0" Background="#25835F" Foreground="White" Click="CreateSalesInvoice_Click"/>
                                     </Grid>
@@ -192,7 +390,10 @@
                                 </DataGrid.Columns>
                             </DataGrid>
                             <Grid Margin="0,0,0,8">
-                                <StackPanel><TextBlock Text="اقلام فاکتور انتخاب‌شده" FontSize="14" FontWeight="Bold" Foreground="#253247"/><TextBlock x:Name="SalesSelectedInvoiceInfo" Text="برای مشاهده اقلام، یک فاکتور را انتخاب کنید." FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/></StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="اقلام فاکتور انتخاب‌شده" FontSize="14" FontWeight="Bold" Foreground="#253247"/>
+                                    <TextBlock x:Name="SalesSelectedInvoiceInfo" Text="برای مشاهده اقلام، یک فاکتور را انتخاب کنید." FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/>
+                                </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left">
                                     <Button x:Name="ConfirmSalesButton" Content="تأیید فروش و کسر از انبار" Padding="14,8" Background="#EAF7F1" Foreground="#25835F" Click="ConfirmSales_Click" IsEnabled="False"/>
                                     <Button x:Name="CancelSalesButton" Content="لغو پیش‌نویس" Padding="14,8" Margin="8,0,0,0" Background="#FFF1F0" Foreground="#B94B45" Click="CancelSales_Click" IsEnabled="False"/>
@@ -202,7 +403,13 @@
                                 <StackPanel>
                                     <TextBlock Text="افزودن قلم به فاکتور پیش‌نویس" FontSize="12" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,8"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
                                         <ComboBox x:Name="SalesProductCombo" Grid.Column="0" Height="34" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,8,0"/>
                                         <TextBox x:Name="SalesItemQuantityInput" Grid.Column="1" Height="34" Text="1" Padding="7,5" VerticalContentAlignment="Center" Margin="8,0"/>
                                         <TextBox x:Name="SalesItemUnitPriceInput" Grid.Column="2" Height="34" Padding="7,5" VerticalContentAlignment="Center" Margin="8,0" ToolTip="قیمت واحد"/>
@@ -236,14 +443,34 @@
                                 <StackPanel>
                                     <TextBlock Text="ایجاد پیش‌فاکتور خرید" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,10"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="تأمین‌کننده" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="SupplierCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="انبار مقصد" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="WarehouseCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
-                                        <StackPanel Grid.Column="2" Margin="8,0"><TextBlock Text="شماره فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><TextBox x:Name="InvoiceNumberInput" Height="34" Padding="8,5" VerticalContentAlignment="Center"/></StackPanel>
-                                        <StackPanel Grid.Column="3" Margin="8,0,0,0"><TextBlock Text="تاریخ فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><DatePicker x:Name="InvoiceDateInput" Height="34"/></StackPanel>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="تأمین‌کننده" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <ComboBox x:Name="SupplierCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="8,0">
+                                            <TextBlock Text="انبار مقصد" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <ComboBox x:Name="WarehouseCombo" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="8,0">
+                                            <TextBlock Text="شماره فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <TextBox x:Name="InvoiceNumberInput" Height="34" Padding="8,5" VerticalContentAlignment="Center"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="3" Margin="8,0,0,0">
+                                            <TextBlock Text="تاریخ فاکتور" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                            <DatePicker x:Name="InvoiceDateInput" Height="34"/>
+                                        </StackPanel>
                                     </Grid>
                                     <Grid Margin="0,10,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
                                         <TextBox x:Name="InvoiceNotesInput" Height="34" Padding="8,5" VerticalContentAlignment="Center" ToolTip="توضیحات (اختیاری)"/>
                                         <Button Grid.Column="1" Content="ایجاد فاکتور" Padding="20,7" Margin="10,0,0,0" Background="#3867D6" Foreground="White" Click="CreatePurchaseInvoice_Click"/>
                                     </Grid>
@@ -260,15 +487,27 @@
                                 </DataGrid.Columns>
                             </DataGrid>
                             <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel><TextBlock Text="اقلام فاکتور انتخاب‌شده" FontSize="14" FontWeight="Bold" Foreground="#253247"/><TextBlock x:Name="SelectedInvoiceInfo" Text="برای مشاهده اقلام، یک فاکتور را انتخاب کنید." FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/></StackPanel>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="اقلام فاکتور انتخاب‌شده" FontSize="14" FontWeight="Bold" Foreground="#253247"/>
+                                    <TextBlock x:Name="SelectedInvoiceInfo" Text="برای مشاهده اقلام، یک فاکتور را انتخاب کنید." FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/>
+                                </StackPanel>
                                 <Button x:Name="ConfirmPurchaseButton" Grid.Column="1" Content="تأیید فاکتور و ورود به انبار" Padding="14,8" Background="#EAF7F1" Foreground="#25835F" Click="ConfirmPurchase_Click" IsEnabled="False"/>
                             </Grid>
                             <Border x:Name="AddPurchaseItemPanel" Background="#F7F9FC" CornerRadius="10" Padding="12" Margin="0,0,0,10" Visibility="Collapsed">
                                 <StackPanel>
                                     <TextBlock Text="افزودن قلم به فاکتور پیش‌نویس" FontSize="12" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,8"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
                                         <ComboBox x:Name="ProductCombo" Grid.Column="0" Height="34" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,8,0"/>
                                         <TextBox x:Name="ItemQuantityInput" Grid.Column="1" Height="34" Text="1" Padding="7,5" VerticalContentAlignment="Center" Margin="8,0"/>
                                         <TextBox x:Name="ItemUnitPriceInput" Grid.Column="2" Height="34" Padding="7,5" VerticalContentAlignment="Center" Margin="8,0" ToolTip="قیمت واحد"/>
@@ -300,9 +539,20 @@
                             </Grid>
                             <Border Background="#F7F9FC" CornerRadius="10" Padding="12" Margin="0,0,0,12">
                                 <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="فیلتر انبار" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="InventoryWarehouseFilter" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id" SelectionChanged="InventoryFilter_SelectionChanged"/></StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="فیلتر کالا" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/><ComboBox x:Name="InventoryProductFilter" Height="34" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="InventoryFilter_SelectionChanged"/></StackPanel>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock Text="فیلتر انبار" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                        <ComboBox x:Name="InventoryWarehouseFilter" Height="34" DisplayMemberPath="DisplayName" SelectedValuePath="Id" SelectionChanged="InventoryFilter_SelectionChanged"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="8,0">
+                                        <TextBlock Text="فیلتر کالا" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
+                                        <ComboBox x:Name="InventoryProductFilter" Height="34" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="InventoryFilter_SelectionChanged"/>
+                                    </StackPanel>
                                     <CheckBox x:Name="BelowMinimumCheck" Grid.Column="2" Content="فقط زیر حداقل" VerticalAlignment="Bottom" Margin="12,0,12,9" Checked="InventoryFilter_Changed" Unchecked="InventoryFilter_Changed"/>
                                     <Button Grid.Column="3" Content="اعمال فیلتر" Padding="15,7" Background="#3867D6" Foreground="White" VerticalAlignment="Bottom" Click="ApplyInventoryFilters_Click"/>
                                 </Grid>
@@ -319,20 +569,39 @@
                                 </DataGrid.Columns>
                             </DataGrid>
                             <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#F7F9FC" CornerRadius="10" Padding="13" Margin="0,0,7,0">
                                     <StackPanel>
                                         <TextBlock Text="اصلاح موجودی" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,8"/>
                                         <TextBlock x:Name="SelectedStockText" Text="یک ردیف از موجودی را انتخاب کنید." FontSize="11" Foreground="#8490A0" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0" Margin="0,0,5,0"><TextBlock Text="مقدار تغییر" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><TextBox x:Name="AdjustmentQuantityInput" Text="1" Height="32" Padding="7,4"/></StackPanel>
-                                            <StackPanel Grid.Column="1" Margin="5,0"><TextBlock Text="نوع اصلاح" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="AdjustmentTypeCombo" Height="32" SelectedIndex="0"><ComboBoxItem Content="افزایش موجودی"/><ComboBoxItem Content="کاهش موجودی"/></ComboBox></StackPanel>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                                <TextBlock Text="مقدار تغییر" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                                <TextBox x:Name="AdjustmentQuantityInput" Text="1" Height="32" Padding="7,4"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Margin="5,0">
+                                                <TextBlock Text="نوع اصلاح" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="AdjustmentTypeCombo" Height="32" SelectedIndex="0">
+                                                    <ComboBoxItem Content="افزایش موجودی"/>
+                                                    <ComboBoxItem Content="کاهش موجودی"/>
+                                                </ComboBox>
+                                            </StackPanel>
                                             <Button Grid.Column="2" Content="ثبت اصلاح" Padding="12,6" Margin="6,16,0,0" Background="#3867D6" Foreground="White" Click="ApplyStockAdjustment_Click"/>
                                         </Grid>
                                         <TextBox x:Name="AdjustmentReasonInput" Height="32" Padding="7,5" Margin="0,8,0,0" ToolTip="علت اصلاح موجودی (اختیاری)"/>
                                         <Grid Margin="0,8,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
                                             <TextBlock Text="حداقل موجودی" VerticalAlignment="Center" FontSize="11" Foreground="#788496"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="MinimumQuantityInput" Width="85" Height="30" Padding="6,4"/>
@@ -345,15 +614,30 @@
                                     <StackPanel>
                                         <TextBlock Text="انتقال بین انبارها" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,8"/>
                                         <StackPanel Orientation="Horizontal">
-                                            <StackPanel Width="180"><TextBlock Text="انبار مبدأ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferSourceWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
-                                            <StackPanel Width="180" Margin="8,0,0,0"><TextBlock Text="انبار مقصد" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferDestinationWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/></StackPanel>
+                                            <StackPanel Width="180">
+                                                <TextBlock Text="انبار مبدأ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="TransferSourceWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
+                                            </StackPanel>
+                                            <StackPanel Width="180" Margin="8,0,0,0">
+                                                <TextBlock Text="انبار مقصد" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="TransferDestinationWarehouse" Height="32" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
+                                            </StackPanel>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                            <StackPanel Width="180"><TextBlock Text="کالا" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="TransferProductCombo" Height="32" DisplayMemberPath="Name" SelectedValuePath="Id"/></StackPanel>
-                                            <StackPanel Width="180" Margin="8,0,0,0"><TextBlock Text="تعداد انتقال" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><TextBox x:Name="TransferQuantityInput" Height="32" Padding="7,4" Text="1"/></StackPanel>
+                                            <StackPanel Width="180">
+                                                <TextBlock Text="کالا" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                                <ComboBox x:Name="TransferProductCombo" Height="32" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                                            </StackPanel>
+                                            <StackPanel Width="180" Margin="8,0,0,0">
+                                                <TextBlock Text="تعداد انتقال" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                                <TextBox x:Name="TransferQuantityInput" Height="32" Padding="7,4" Text="1"/>
+                                            </StackPanel>
                                         </StackPanel>
                                         <Grid Margin="0,8,0,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
                                             <TextBox x:Name="TransferDescriptionInput" Height="32" Padding="7,5" ToolTip="توضیحات انتقال (اختیاری)"/>
                                             <Button Grid.Column="1" Content="ثبت انتقال" Padding="13,6" Margin="8,0,0,0" Background="#25835F" Foreground="White" Click="CreateStockTransfer_Click"/>
                                         </Grid>
@@ -361,7 +645,10 @@
                                 </Border>
                             </Grid>
                             <Grid Margin="0,0,0,8">
-                                <StackPanel><TextBlock Text="گردش کالا" FontSize="14" FontWeight="Bold" Foreground="#253247"/><TextBlock Text="سوابق ورود، خروج، اصلاح و انتقال موجودی" FontSize="11" Foreground="#8490A0" Margin="0,3,0,0"/></StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="گردش کالا" FontSize="14" FontWeight="Bold" Foreground="#253247"/>
+                                    <TextBlock Text="سوابق ورود، خروج، اصلاح و انتقال موجودی" FontSize="11" Foreground="#8490A0" Margin="0,3,0,0"/>
+                                </StackPanel>
                                 <Button Content="دریافت گردش کالا" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="12,7" Click="LoadInventoryTransactions_Click"/>
                             </Grid>
                             <DataGrid x:Name="InventoryTransactionsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="190" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0">
@@ -390,7 +677,12 @@
                                 <StackPanel>
                                     <TextBlock Text="ثبت تراکنش جدید" FontSize="14" FontWeight="Bold" Foreground="#253247" Margin="0,0,0,12"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Margin="0,0,8,0">
                                             <TextBlock Text="نوع عملیات" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
                                             <ComboBox x:Name="FinanceDirectionCombo" Height="34" SelectedIndex="0" SelectionChanged="FinanceDirection_SelectionChanged">
@@ -412,7 +704,12 @@
                                         </StackPanel>
                                     </Grid>
                                     <Grid Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                        </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Margin="0,0,8,0">
                                             <TextBlock Text="مبلغ (ریال)" FontSize="11" Foreground="#788496" Margin="0,0,0,5"/>
                                             <TextBox x:Name="FinanceAmountInput" Height="34" Padding="8,5" VerticalContentAlignment="Center"/>
@@ -446,17 +743,47 @@
                                     <TextBlock Text="مدیریت صندوق‌ها و حساب‌های بانکی" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
                                     <TextBlock Text="ایجاد حساب، ثبت موجودی اولیه، مشاهده مانده و انتقال وجه بین حساب‌ها" FontSize="11" Foreground="#8490A0" Margin="0,4,0,10"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Margin="0,0,6,0"><TextBlock Text="نام حساب" FontSize="10"/><TextBox x:Name="FinanceAccountNameInput" Height="32"/></StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="6,0"><TextBlock Text="نوع حساب" FontSize="10"/><ComboBox x:Name="FinanceAccountTypeCombo" Height="32" SelectedIndex="0"><ComboBoxItem Content="صندوق نقدی"/><ComboBoxItem Content="حساب بانکی"/></ComboBox></StackPanel>
-                                        <StackPanel Grid.Column="2" Margin="6,0"><TextBlock Text="موجودی اولیه (ریال)" FontSize="10"/><TextBox x:Name="FinanceAccountOpeningInput" Height="32" Text="0"/></StackPanel>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                            <TextBlock Text="نام حساب" FontSize="10"/>
+                                            <TextBox x:Name="FinanceAccountNameInput" Height="32"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="6,0">
+                                            <TextBlock Text="نوع حساب" FontSize="10"/>
+                                            <ComboBox x:Name="FinanceAccountTypeCombo" Height="32" SelectedIndex="0">
+                                                <ComboBoxItem Content="صندوق نقدی"/>
+                                                <ComboBoxItem Content="حساب بانکی"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="6,0">
+                                            <TextBlock Text="موجودی اولیه (ریال)" FontSize="10"/>
+                                            <TextBox x:Name="FinanceAccountOpeningInput" Height="32" Text="0"/>
+                                        </StackPanel>
                                         <Button Grid.Column="3" Content="ایجاد حساب" Padding="12,5" VerticalAlignment="Bottom" Click="CreateFinanceAccount_Click"/>
                                     </Grid>
                                     <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Margin="0,0,6,0"><TextBlock Text="نام بانک" FontSize="10"/><TextBox x:Name="FinanceAccountBankInput" Height="32"/></StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="6,0"><TextBlock Text="شماره حساب" FontSize="10"/><TextBox x:Name="FinanceAccountNumberInput" Height="32"/></StackPanel>
-                                        <StackPanel Grid.Column="2" Margin="6,0,0,0"><TextBlock Text="شماره شبا" FontSize="10"/><TextBox x:Name="FinanceAccountIbanInput" Height="32"/></StackPanel>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                            <TextBlock Text="نام بانک" FontSize="10"/>
+                                            <TextBox x:Name="FinanceAccountBankInput" Height="32"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="6,0">
+                                            <TextBlock Text="شماره حساب" FontSize="10"/>
+                                            <TextBox x:Name="FinanceAccountNumberInput" Height="32"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                                            <TextBlock Text="شماره شبا" FontSize="10"/>
+                                            <TextBox x:Name="FinanceAccountIbanInput" Height="32"/>
+                                        </StackPanel>
                                     </Grid>
                                     <DataGrid x:Name="FinanceAccountsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30" MaxHeight="150" Margin="0,10,0,6" SelectionChanged="FinanceAccountsGrid_SelectionChanged">
                                         <DataGrid.Columns>
@@ -474,14 +801,24 @@
                                     </StackPanel>
                                     <TextBlock Text="انتقال وجه بین حساب‌ها" FontSize="12" FontWeight="Bold" Foreground="#253247" Margin="0,4,0,6"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
                                         <ComboBox x:Name="FinanceTransferFromCombo" Grid.Column="0" Height="32" Margin="0,0,6,0" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
                                         <ComboBox x:Name="FinanceTransferToCombo" Grid.Column="1" Height="32" Margin="6,0" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
                                         <TextBox x:Name="FinanceTransferAmountInput" Grid.Column="2" Height="32" Margin="6,0" ToolTip="مبلغ انتقال (ریال)"/>
                                         <Button Grid.Column="3" Content="انتقال وجه" Padding="14,5" Click="TransferFinanceAccount_Click"/>
                                     </Grid>
                                     <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
                                         <ComboBox x:Name="FinanceLedgerAccountCombo" Grid.Column="0" Height="32" Margin="0,0,6,0" DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
                                         <DatePicker x:Name="FinanceLedgerFromDate" Grid.Column="1" Height="32" Margin="6,0" ToolTip="از تاریخ"/>
                                         <DatePicker x:Name="FinanceLedgerToDate" Grid.Column="2" Height="32" Margin="6,0" ToolTip="تا تاریخ"/>
@@ -515,10 +852,28 @@
                                 <StackPanel>
                                     <TextBlock Text="فیلتر گردش حساب" FontSize="13" FontWeight="Bold" Foreground="#253247" Margin="0,0,0,8"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="از تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><DatePicker x:Name="FinanceFromDateFilter" Height="32"/></StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="تا تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><DatePicker x:Name="FinanceToDateFilter" Height="32"/></StackPanel>
-                                        <StackPanel Grid.Column="2" Margin="8,0"><TextBlock Text="نوع گردش" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><ComboBox x:Name="FinanceHistoryDirectionFilter" Height="32" SelectedIndex="0"><ComboBoxItem Content="همه تراکنش‌ها"/><ComboBoxItem Content="دریافت از مشتری"/><ComboBoxItem Content="پرداخت به تأمین‌کننده"/></ComboBox></StackPanel>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="از تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="FinanceFromDateFilter" Height="32"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="8,0">
+                                            <TextBlock Text="تا تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="FinanceToDateFilter" Height="32"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="8,0">
+                                            <TextBlock Text="نوع گردش" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="FinanceHistoryDirectionFilter" Height="32" SelectedIndex="0">
+                                                <ComboBoxItem Content="همه تراکنش‌ها"/>
+                                                <ComboBoxItem Content="دریافت از مشتری"/>
+                                                <ComboBoxItem Content="پرداخت به تأمین‌کننده"/>
+                                            </ComboBox>
+                                        </StackPanel>
                                         <Button Grid.Column="3" Content="اعمال فیلتر" Padding="14,6" VerticalAlignment="Bottom" Click="ApplyFinanceFilters_Click"/>
                                     </Grid>
                                 </StackPanel>
@@ -538,16 +893,45 @@
                                     <TextBlock Text="گزارش گردش وجوه نقد" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
                                     <TextBlock Text="ورودی و خروجی واقعی ثبت‌شده در سامانه، با تفکیک دریافت‌ها، پرداخت‌ها، درآمد و هزینه" FontSize="11" Foreground="#8490A0" Margin="0,4,0,10"/>
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Margin="0,0,8,0"><TextBlock Text="از تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><DatePicker x:Name="CashFlowFromDate" Height="32"/></StackPanel>
-                                        <StackPanel Grid.Column="1" Margin="8,0"><TextBlock Text="تا تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/><DatePicker x:Name="CashFlowToDate" Height="32"/></StackPanel>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="از تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="CashFlowFromDate" Height="32"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="8,0">
+                                            <TextBlock Text="تا تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="CashFlowToDate" Height="32"/>
+                                        </StackPanel>
                                         <Button Grid.Column="2" Content="دریافت گزارش" Padding="16,6" VerticalAlignment="Bottom" Click="LoadCashFlowReport_Click"/>
                                     </Grid>
                                     <Grid Margin="0,12,0,10">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Background="#EAF7F1" CornerRadius="8" Padding="10" Margin="0,0,5,0"><StackPanel><TextBlock Text="مجموع ورودی نقد" FontSize="10" Foreground="#39765C"/><TextBlock x:Name="CashFlowInflowsText" Text="۰ ریال" FontWeight="Bold" Foreground="#236B4D" Margin="0,4,0,0"/></StackPanel></Border>
-                                        <Border Grid.Column="1" Background="#FFF1EF" CornerRadius="8" Padding="10" Margin="5,0"><StackPanel><TextBlock Text="مجموع خروجی نقد" FontSize="10" Foreground="#A34D3E"/><TextBlock x:Name="CashFlowOutflowsText" Text="۰ ریال" FontWeight="Bold" Foreground="#A34D3E" Margin="0,4,0,0"/></StackPanel></Border>
-                                        <Border Grid.Column="2" Background="#EAF0FC" CornerRadius="8" Padding="10" Margin="5,0,0,0"><StackPanel><TextBlock Text="خالص جریان نقدی" FontSize="10" Foreground="#315FC4"/><TextBlock x:Name="CashFlowNetText" Text="۰ ریال" FontWeight="Bold" Foreground="#253F83" Margin="0,4,0,0"/></StackPanel></Border>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#EAF7F1" CornerRadius="8" Padding="10" Margin="0,0,5,0">
+                                            <StackPanel>
+                                                <TextBlock Text="مجموع ورودی نقد" FontSize="10" Foreground="#39765C"/>
+                                                <TextBlock x:Name="CashFlowInflowsText" Text="۰ ریال" FontWeight="Bold" Foreground="#236B4D" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="1" Background="#FFF1EF" CornerRadius="8" Padding="10" Margin="5,0">
+                                            <StackPanel>
+                                                <TextBlock Text="مجموع خروجی نقد" FontSize="10" Foreground="#A34D3E"/>
+                                                <TextBlock x:Name="CashFlowOutflowsText" Text="۰ ریال" FontWeight="Bold" Foreground="#A34D3E" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#EAF0FC" CornerRadius="8" Padding="10" Margin="5,0,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="خالص جریان نقدی" FontSize="10" Foreground="#315FC4"/>
+                                                <TextBlock x:Name="CashFlowNetText" Text="۰ ریال" FontWeight="Bold" Foreground="#253F83" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
                                     </Grid>
                                     <TextBlock Text="خلاصه بر اساس نوع گردش" FontSize="12" FontWeight="Bold" Foreground="#253247" Margin="0,2,0,6"/>
                                     <DataGrid x:Name="CashFlowBreakdownGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30" MaxHeight="150" Margin="0,0,0,10">
@@ -573,12 +957,19 @@
                             </Border>
                             <TextBlock Text="ثبت هزینه و درآمد متفرقه" FontSize="14" FontWeight="Bold" Foreground="#253247" Margin="0,18,0,8"/>
                             <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#FFF6F3" CornerRadius="10" Padding="13" Margin="0,0,6,0">
                                     <StackPanel>
                                         <TextBlock Text="ثبت هزینه" FontWeight="Bold" Foreground="#A34D3E" Margin="0,0,0,8"/>
                                         <TextBox x:Name="FinanceExpenseTitleInput" Height="32" Padding="7,4" ToolTip="عنوان هزینه"/>
-                                        <Grid Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Grid Margin="0,7,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
                                             <TextBox x:Name="FinanceExpenseAmountInput" Grid.Column="0" Height="32" Padding="7,4" Margin="0,0,4,0" ToolTip="مبلغ (ریال)"/>
                                             <DatePicker x:Name="FinanceExpenseDateInput" Grid.Column="1" Height="32" Margin="4,0,0,0"/>
                                         </Grid>
@@ -591,7 +982,11 @@
                                     <StackPanel>
                                         <TextBlock Text="ثبت درآمد متفرقه" FontWeight="Bold" Foreground="#236B4D" Margin="0,0,0,8"/>
                                         <TextBox x:Name="FinanceIncomeTitleInput" Height="32" Padding="7,4" ToolTip="عنوان درآمد"/>
-                                        <Grid Margin="0,7,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Grid Margin="0,7,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
                                             <TextBox x:Name="FinanceIncomeAmountInput" Grid.Column="0" Height="32" Padding="7,4" Margin="0,0,4,0" ToolTip="مبلغ (ریال)"/>
                                             <DatePicker x:Name="FinanceIncomeDateInput" Grid.Column="1" Height="32" Margin="4,0,0,0"/>
                                         </Grid>
@@ -602,10 +997,29 @@
                                 </Border>
                             </Grid>
                             <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Background="#F0F8F4" CornerRadius="8" Padding="10" Margin="0,0,5,0"><StackPanel><TextBlock Text="جمع درآمد متفرقه" FontSize="10" Foreground="#39765C"/><TextBlock x:Name="FinanceIncomeTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#236B4D" Margin="0,4,0,0"/></StackPanel></Border>
-                                <Border Grid.Column="1" Background="#FFF6F3" CornerRadius="8" Padding="10" Margin="5,0"><StackPanel><TextBlock Text="جمع هزینه‌ها" FontSize="10" Foreground="#A34D3E"/><TextBlock x:Name="FinanceExpenseTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#A34D3E" Margin="0,4,0,0"/></StackPanel></Border>
-                                <Border Grid.Column="2" Background="#F3F5FA" CornerRadius="8" Padding="10" Margin="5,0,0,0"><StackPanel><TextBlock Text="خالص درآمد متفرقه" FontSize="10" Foreground="#536174"/><TextBlock x:Name="FinanceNetTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#253247" Margin="0,4,0,0"/></StackPanel></Border>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#F0F8F4" CornerRadius="8" Padding="10" Margin="0,0,5,0">
+                                    <StackPanel>
+                                        <TextBlock Text="جمع درآمد متفرقه" FontSize="10" Foreground="#39765C"/>
+                                        <TextBlock x:Name="FinanceIncomeTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#236B4D" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#FFF6F3" CornerRadius="8" Padding="10" Margin="5,0">
+                                    <StackPanel>
+                                        <TextBlock Text="جمع هزینه‌ها" FontSize="10" Foreground="#A34D3E"/>
+                                        <TextBlock x:Name="FinanceExpenseTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#A34D3E" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="#F3F5FA" CornerRadius="8" Padding="10" Margin="5,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="خالص درآمد متفرقه" FontSize="10" Foreground="#536174"/>
+                                        <TextBlock x:Name="FinanceNetTotal" Text="۰ ریال" FontWeight="Bold" Foreground="#253247" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
                             </Grid>
                             <Grid Margin="0,0,0,8">
                                 <TextBlock Text="سوابق هزینه و درآمد متفرقه" FontSize="13" FontWeight="Bold" Foreground="#253247" VerticalAlignment="Center"/>
@@ -622,15 +1036,36 @@
                             </DataGrid>
                             <Border Background="#F2F5FB" CornerRadius="10" Padding="14" Margin="0,16,0,12">
                                 <Grid>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
                                     <Grid>
-                                        <StackPanel><TextBlock Text="داشبورد مدیریتی مالی" FontSize="15" FontWeight="Bold" Foreground="#253247"/><TextBlock Text="نمای سریع جریان نقد، نتیجه عملیاتی و مطالبات و بدهی‌های معوق" FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/></StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="داشبورد مدیریتی مالی" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
+                                            <TextBlock Text="نمای سریع جریان نقد، نتیجه عملیاتی و مطالبات و بدهی‌های معوق" FontSize="11" Foreground="#8490A0" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                         <Button Content="به‌روزرسانی داشبورد" HorizontalAlignment="Left" Padding="14,7" Click="LoadFinancialDashboard_Click"/>
                                     </Grid>
                                     <UniformGrid Grid.Row="1" Columns="3" Margin="0,12,0,0">
-                                        <Border Background="White" CornerRadius="8" Padding="10" Margin="2"><StackPanel><TextBlock Text="خالص جریان نقدی" FontSize="10"/><TextBlock x:Name="FinanceDashboardCashText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="White" CornerRadius="8" Padding="10" Margin="2"><StackPanel><TextBlock Text="نتیجه عملیاتی مقدماتی" FontSize="10"/><TextBlock x:Name="FinanceDashboardProfitText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="White" CornerRadius="8" Padding="10" Margin="2"><StackPanel><TextBlock Text="مجموع معوقات" FontSize="10"/><TextBlock x:Name="FinanceDashboardOverdueText" Text="—" FontWeight="Bold"/></StackPanel></Border>
+                                        <Border Background="White" CornerRadius="8" Padding="10" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="خالص جریان نقدی" FontSize="10"/>
+                                                <TextBlock x:Name="FinanceDashboardCashText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="White" CornerRadius="8" Padding="10" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="نتیجه عملیاتی مقدماتی" FontSize="10"/>
+                                                <TextBlock x:Name="FinanceDashboardProfitText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="White" CornerRadius="8" Padding="10" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="مجموع معوقات" FontSize="10"/>
+                                                <TextBlock x:Name="FinanceDashboardOverdueText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
                                     </UniformGrid>
                                 </Grid>
                             </Border>
@@ -640,10 +1075,30 @@
                                     <TextBlock Text="بر اساس فاکتورهای فروش تأییدشده و درآمدها و هزینه‌های متفرقه ثبت‌شده" FontSize="11" Foreground="#8490A0" Margin="0,4,0,10"/>
                                     <Button Content="دریافت گزارش سود و زیان" HorizontalAlignment="Right" Padding="14,7" Click="LoadProfitLossReport_Click"/>
                                     <UniformGrid Columns="4" Margin="0,10,0,0">
-                                        <Border Background="#EAF0FC" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="فروش" FontSize="10"/><TextBlock x:Name="ProfitSalesText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="درآمد متفرقه" FontSize="10"/><TextBlock x:Name="ProfitOtherIncomeText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="#FFF1EF" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="هزینه‌ها" FontSize="10"/><TextBlock x:Name="ProfitExpensesText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="#F2F5FB" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="نتیجه عملیاتی" FontSize="10"/><TextBlock x:Name="ProfitResultText" Text="—" FontWeight="Bold"/></StackPanel></Border>
+                                        <Border Background="#EAF0FC" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="فروش" FontSize="10"/>
+                                                <TextBlock x:Name="ProfitSalesText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="درآمد متفرقه" FontSize="10"/>
+                                                <TextBlock x:Name="ProfitOtherIncomeText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#FFF1EF" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="هزینه‌ها" FontSize="10"/>
+                                                <TextBlock x:Name="ProfitExpensesText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#F2F5FB" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="نتیجه عملیاتی" FontSize="10"/>
+                                                <TextBlock x:Name="ProfitResultText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
                                     </UniformGrid>
                                     <TextBlock x:Name="ProfitLossNoteText" Text="" FontSize="10" Foreground="#8490A0" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 </StackPanel>
@@ -653,10 +1108,30 @@
                                     <TextBlock Text="گزارش سررسید بدهی‌ها و مطالبات" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
                                     <Button Content="به‌روزرسانی سررسیدها" HorizontalAlignment="Right" Padding="14,7" Margin="0,8,0,8" Click="LoadDueReport_Click"/>
                                     <UniformGrid Columns="4">
-                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="کل دریافتنی" FontSize="10"/><TextBlock x:Name="DueReceivableTotalText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="#FFF6EC" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="کل پرداختنی" FontSize="10"/><TextBlock x:Name="DuePayableTotalText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="دریافتنی معوق" FontSize="10"/><TextBlock x:Name="DueOverdueReceivableText" Text="—" FontWeight="Bold"/></StackPanel></Border>
-                                        <Border Background="#FFF1EF" CornerRadius="8" Padding="9" Margin="2"><StackPanel><TextBlock Text="پرداختنی معوق" FontSize="10"/><TextBlock x:Name="DueOverduePayableText" Text="—" FontWeight="Bold"/></StackPanel></Border>
+                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="کل دریافتنی" FontSize="10"/>
+                                                <TextBlock x:Name="DueReceivableTotalText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#FFF6EC" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="کل پرداختنی" FontSize="10"/>
+                                                <TextBlock x:Name="DuePayableTotalText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="دریافتنی معوق" FontSize="10"/>
+                                                <TextBlock x:Name="DueOverdueReceivableText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#FFF1EF" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel>
+                                                <TextBlock Text="پرداختنی معوق" FontSize="10"/>
+                                                <TextBlock x:Name="DueOverduePayableText" Text="—" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
                                     </UniformGrid>
                                     <DataGrid x:Name="DueItemsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30" MaxHeight="220" Margin="0,10,0,0">
                                         <DataGrid.Columns>
@@ -672,12 +1147,21 @@
                                 </StackPanel>
                             </Border>
                             <Grid Margin="0,18,0,0">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Background="#F0F8F4" CornerRadius="10" Padding="12" Margin="0,0,6,0">
-                                    <StackPanel><TextBlock Text="مانده دریافتنی از مشتریان" FontSize="11" Foreground="#39765C"/><TextBlock x:Name="FinanceReceivableTotal" Text="۰ ریال" FontSize="20" FontWeight="Bold" Foreground="#236B4D" Margin="0,5,0,0"/></StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="مانده دریافتنی از مشتریان" FontSize="11" Foreground="#39765C"/>
+                                        <TextBlock x:Name="FinanceReceivableTotal" Text="۰ ریال" FontSize="20" FontWeight="Bold" Foreground="#236B4D" Margin="0,5,0,0"/>
+                                    </StackPanel>
                                 </Border>
                                 <Border Grid.Column="1" Background="#FFF6EC" CornerRadius="10" Padding="12" Margin="6,0,0,0">
-                                    <StackPanel><TextBlock Text="مانده پرداختنی به تأمین‌کنندگان" FontSize="11" Foreground="#A56B2A"/><TextBlock x:Name="FinancePayableTotal" Text="۰ ریال" FontSize="20" FontWeight="Bold" Foreground="#A56B2A" Margin="0,5,0,0"/></StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="مانده پرداختنی به تأمین‌کنندگان" FontSize="11" Foreground="#A56B2A"/>
+                                        <TextBlock x:Name="FinancePayableTotal" Text="۰ ریال" FontSize="20" FontWeight="Bold" Foreground="#A56B2A" Margin="0,5,0,0"/>
+                                    </StackPanel>
                                 </Border>
                             </Grid>
                         </StackPanel>
