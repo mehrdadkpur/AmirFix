@@ -1,6 +1,7 @@
 using AmirFix.Application.Features.FinancialTransactions.GetCashFlow;
 using AmirFix.Application.Features.FinancialTransactions.GetDueReport;
 using AmirFix.Application.Features.FinancialTransactions.GetProfitLoss;
+using AmirFix.Application.Features.FinanceAccounts.GetAll;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -45,12 +46,14 @@ public sealed class FinancialReportsController : ControllerBase
         var cashFlowTask = _sender.Send(new GetCashFlowQuery(fromDate, toDate), cancellationToken);
         var profitLossTask = _sender.Send(new GetProfitLossQuery(fromDate, toDate), cancellationToken);
         var dueTask = _sender.Send(new GetDueReportQuery(asOfDate), cancellationToken);
-        await Task.WhenAll(cashFlowTask, profitLossTask, dueTask);
+        var accountsTask = _sender.Send(new GetAllFinanceAccountsQuery(), cancellationToken);
+        await Task.WhenAll(cashFlowTask, profitLossTask, dueTask, accountsTask);
         return Ok(new
         {
             CashFlow = await cashFlowTask,
             ProfitLoss = await profitLossTask,
-            Due = await dueTask
+            Due = await dueTask,
+            FinanceAccounts = await accountsTask
         });
     }
 }
