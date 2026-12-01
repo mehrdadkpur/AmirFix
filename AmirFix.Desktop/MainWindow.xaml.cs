@@ -614,6 +614,12 @@ public partial class MainWindow : Window
             FinanceDashboardCashText.Text = ToPersianDigits(dashboard.CashFlow.NetCashFlow.ToString("N0")) + " ریال";
             FinanceDashboardProfitText.Text = ToPersianDigits(dashboard.ProfitLoss.OperatingResultBeforeCostOfGoods.ToString("N0")) + " ریال";
             FinanceDashboardOverdueText.Text = ToPersianDigits((dashboard.Due.OverdueReceivable + dashboard.Due.OverduePayable).ToString("N0")) + " ریال";
+            FinanceDashboardAccountsGrid.ItemsSource = dashboard.FinanceAccounts.Select(x => new FinanceDashboardAccountRow
+            {
+                Name = x.Name,
+                TypeTitle = x.Type == 1 ? "صندوق" : x.Type == 2 ? "بانک" : "نامشخص",
+                CurrentBalance = x.CurrentBalance
+            }).ToList();
         }
         catch (Exception ex) { FinanceDashboardCashText.Text = "خطا: " + ex.Message; }
     }
@@ -1378,6 +1384,14 @@ public partial class MainWindow : Window
         public CashFlowReportLookup CashFlow { get; set; } = new();
         public ProfitLossReportLookup ProfitLoss { get; set; } = new();
         public DueReportLookup Due { get; set; } = new();
+        public List<FinanceAccountLookup> FinanceAccounts { get; set; } = [];
+    }
+
+    private sealed class FinanceDashboardAccountRow
+    {
+        public string Name { get; set; } = "—";
+        public string TypeTitle { get; set; } = "—";
+        public decimal CurrentBalance { get; set; }
     }
 
     private sealed class FinanceAccountLookup
@@ -1442,6 +1456,7 @@ public partial class MainWindow : Window
     {
         public string PartyType { get; set; } = "—";
         public Guid PartyId { get; set; }
+        public string PartyName { get; set; } = "—";
         public decimal RemainingAmount { get; set; }
         public DateTime DueDate { get; set; }
         public int DaysOverdue { get; set; }
