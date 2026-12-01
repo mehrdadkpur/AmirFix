@@ -632,6 +632,14 @@
                                         <Border Background="White" CornerRadius="8" Padding="10" Margin="2"><StackPanel><TextBlock Text="نتیجه عملیاتی مقدماتی" FontSize="10"/><TextBlock x:Name="FinanceDashboardProfitText" Text="—" FontWeight="Bold"/></StackPanel></Border>
                                         <Border Background="White" CornerRadius="8" Padding="10" Margin="2"><StackPanel><TextBlock Text="مجموع معوقات" FontSize="10"/><TextBlock x:Name="FinanceDashboardOverdueText" Text="—" FontWeight="Bold"/></StackPanel></Border>
                                     </UniformGrid>
+                                    <TextBlock Text="موجودی صندوق‌ها و حساب‌های بانکی" FontWeight="Bold" Foreground="#253247" Margin="0,12,0,6"/>
+                                    <DataGrid x:Name="FinanceDashboardAccountsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="28" MaxHeight="150">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="حساب" Binding="{Binding Name}" Width="*"/>
+                                            <DataGridTextColumn Header="نوع" Binding="{Binding TypeTitle}" Width="90"/>
+                                            <DataGridTextColumn Header="موجودی جاری (ریال)" Binding="{Binding CurrentBalance, StringFormat=N0}" Width="170"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
                                 </Grid>
                             </Border>
                             <Border Background="#F7F9FC" CornerRadius="10" Padding="14" Margin="0,16,0,10">
@@ -661,7 +669,8 @@
                                     <DataGrid x:Name="DueItemsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30" MaxHeight="220" Margin="0,10,0,0">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="نوع" Binding="{Binding PartyType}" Width="100"/>
-                                            <DataGridTextColumn Header="شناسه طرف حساب" Binding="{Binding PartyId}" Width="2*"/>
+                                            <DataGridTextColumn Header="طرف حساب" Binding="{Binding PartyName}" Width="2*"/>
+                                            <DataGridTextColumn Header="شناسه" Binding="{Binding PartyId}" Width="2*"/>
                                             <DataGridTextColumn Header="مانده (ریال)" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="140"/>
                                             <DataGridTextColumn Header="سررسید" Binding="{Binding DueDate, StringFormat=yyyy/MM/dd}" Width="110"/>
                                             <DataGridTextColumn Header="روزهای تأخیر" Binding="{Binding DaysOverdue}" Width="100"/>
