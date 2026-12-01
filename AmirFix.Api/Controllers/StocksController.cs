@@ -1,6 +1,7 @@
 using AmirFix.Application.Features.Stocks.GetAll;
 using AmirFix.Application.Features.Stocks.GetById;
 using AmirFix.Application.Features.Stocks.GetReport;
+using AmirFix.Application.Features.Stocks.GetSummary;
 using AmirFix.Application.Features.Stocks.SetMinimumQuantity;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,13 @@ public sealed class StocksController : ControllerBase
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new GetAllStocksQuery(), cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetStockSummaryQuery(), cancellationToken);
         return Ok(result);
     }
 
