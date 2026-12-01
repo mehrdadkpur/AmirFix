@@ -279,10 +279,17 @@ public partial class MainWindow : Window
             var warehousesTask = ApiClient.GetFromJsonAsync<List<LookupItem>>("api/warehouses", JsonOptions);
             var productsTask = ApiClient.GetFromJsonAsync<List<ProductSummary>>("api/products", JsonOptions);
             var stocksTask = ApiClient.GetFromJsonAsync<List<InventoryStockSummary>>("api/stocks", JsonOptions);
-            await Task.WhenAll(warehousesTask!, productsTask!, stocksTask!);
+            var summaryTask = ApiClient.GetFromJsonAsync<InventoryStockReportSummary>("api/stocks/summary", JsonOptions);
+            await Task.WhenAll(warehousesTask!, productsTask!, stocksTask!, summaryTask!);
             var warehouses = await warehousesTask ?? [];
             var products = await productsTask ?? [];
             _inventoryStocks = await stocksTask ?? [];
+            var stockSummary = await summaryTask ?? new InventoryStockReportSummary();
+            InventoryStockCountText.Text = ToPersianDigits(stockSummary.StockItemCount);
+            InventoryLowStockCountText.Text = ToPersianDigits(stockSummary.LowStockCount);
+            InventoryOutOfStockCountText.Text = ToPersianDigits(stockSummary.OutOfStockCount);
+            InventoryEstimatedValueText.Text = ToPersianDigits(stockSummary.EstimatedInventoryValue.ToString("N0"));
+            InventoryAlertsGrid.ItemsSource = stockSummary.Alerts;
             InventoryWarehouseFilter.ItemsSource = warehouses;
             InventoryProductFilter.ItemsSource = products;
             TransferSourceWarehouse.ItemsSource = warehouses.Where(x => x.IsActive).ToList();
@@ -614,6 +621,12 @@ public partial class MainWindow : Window
             FinanceDashboardCashText.Text = ToPersianDigits(dashboard.CashFlow.NetCashFlow.ToString("N0")) + " ریال";
             FinanceDashboardProfitText.Text = ToPersianDigits(dashboard.ProfitLoss.OperatingResultBeforeCostOfGoods.ToString("N0")) + " ریال";
             FinanceDashboardOverdueText.Text = ToPersianDigits((dashboard.Due.OverdueReceivable + dashboard.Due.OverduePayable).ToString("N0")) + " ریال";
+            FinanceDashboardAccountsGrid.ItemsSource = dashboard.FinanceAccounts.Select(x => new FinanceDashboardAccountRow
+            {
+                Name = x.Name,
+                TypeTitle = x.Type == 1 ? "صندوق" : x.Type == 2 ? "بانک" : "نامشخص",
+                CurrentBalance = x.CurrentBalance
+            }).ToList();
         }
         catch (Exception ex) { FinanceDashboardCashText.Text = "خطا: " + ex.Message; }
     }
@@ -1280,6 +1293,33 @@ public partial class MainWindow : Window
     }
 
 
+    private sealed class InventoryStockReportSummary
+    {
+        public int StockItemCount { get; set; }
+        public int LowStockCount { get; set; }
+        public int OutOfStockCount { get; set; }
+        public decimal TotalQuantity { get; set; }
+        public decimal EstimatedInventoryValue { get; set; }
+        public List<InventoryStockAlertSummary> Alerts { get; set; } = [];
+    }
+
+    private sealed class InventoryStockAlertSummary
+    {
+        public Guid StockId { get; set; }
+        public Guid WarehouseId { get; set; }
+        public Guid ProductId { get; set; }
+        public string WarehouseName { get; set; } = "—";
+        public string ProductName { get; set; } = "—";
+        public string ProductCode { get; set; } = "—";
+        public decimal Quantity { get; set; }
+        public decimal MinimumQuantity { get; set; }
+        public decimal SuggestedReplenishmentQuantity { get; set; }
+        public decimal CurrentPurchasePrice { get; set; }
+        public decimal EstimatedStockValue { get; set; }
+        public bool IsOutOfStock { get; set; }
+        public string StatusTitle => IsOutOfStock ? "ناموجود" : "زیر حداقل";
+    }
+
     private sealed class InventoryStockSummary
     {
         public Guid Id { get; set; }
@@ -1378,6 +1418,14 @@ public partial class MainWindow : Window
         public CashFlowReportLookup CashFlow { get; set; } = new();
         public ProfitLossReportLookup ProfitLoss { get; set; } = new();
         public DueReportLookup Due { get; set; } = new();
+        public List<FinanceAccountLookup> FinanceAccounts { get; set; } = [];
+    }
+
+    private sealed class FinanceDashboardAccountRow
+    {
+        public string Name { get; set; } = "—";
+        public string TypeTitle { get; set; } = "—";
+        public decimal CurrentBalance { get; set; }
     }
 
     private sealed class FinanceAccountLookup
@@ -1442,6 +1490,7 @@ public partial class MainWindow : Window
     {
         public string PartyType { get; set; } = "—";
         public Guid PartyId { get; set; }
+        public string PartyName { get; set; } = "—";
         public decimal RemainingAmount { get; set; }
         public DateTime DueDate { get; set; }
         public int DaysOverdue { get; set; }

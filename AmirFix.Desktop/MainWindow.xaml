@@ -537,6 +537,25 @@
                                 </StackPanel>
                                 <Button Content="↻  بروزرسانی" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="13,8" Background="#EEF3FF" Foreground="#3867D6" Click="RefreshInventory_Click"/>
                             </Grid>
+                            <UniformGrid Columns="4" Margin="0,0,0,12">
+                                <Border Background="#F0F4FF" CornerRadius="9" Padding="10" Margin="2"><StackPanel><TextBlock Text="ردیف‌های موجودی" FontSize="10" Foreground="#63718A"/><TextBlock x:Name="InventoryStockCountText" Text="—" FontSize="19" FontWeight="Bold" Foreground="#3159A8"/></StackPanel></Border>
+                                <Border Background="#FFF6E8" CornerRadius="9" Padding="10" Margin="2"><StackPanel><TextBlock Text="اقلام زیر حداقل" FontSize="10" Foreground="#94703B"/><TextBlock x:Name="InventoryLowStockCountText" Text="—" FontSize="19" FontWeight="Bold" Foreground="#A56B2A"/></StackPanel></Border>
+                                <Border Background="#FFF0EF" CornerRadius="9" Padding="10" Margin="2"><StackPanel><TextBlock Text="اقلام ناموجود" FontSize="10" Foreground="#A35B55"/><TextBlock x:Name="InventoryOutOfStockCountText" Text="—" FontSize="19" FontWeight="Bold" Foreground="#B5473D"/></StackPanel></Border>
+                                <Border Background="#EFF8F3" CornerRadius="9" Padding="10" Margin="2"><StackPanel><TextBlock Text="ارزش تقریبی موجودی (ریال)" FontSize="10" Foreground="#527A65"/><TextBlock x:Name="InventoryEstimatedValueText" Text="—" FontSize="17" FontWeight="Bold" Foreground="#26734D"/></StackPanel></Border>
+                            </UniformGrid>
+                            <TextBlock Text="هشدار تأمین موجودی" FontSize="14" FontWeight="Bold" Foreground="#253247" Margin="0,0,0,7"/>
+                            <DataGrid x:Name="InventoryAlertsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="150" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Margin="0,0,0,12">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="کالا" Binding="{Binding ProductName}" Width="2*"/>
+                                    <DataGridTextColumn Header="کد" Binding="{Binding ProductCode}" Width="*"/>
+                                    <DataGridTextColumn Header="انبار" Binding="{Binding WarehouseName}" Width="*"/>
+                                    <DataGridTextColumn Header="موجودی" Binding="{Binding Quantity, StringFormat={}{0:N3}}" Width="*"/>
+                                    <DataGridTextColumn Header="حداقل" Binding="{Binding MinimumQuantity, StringFormat={}{0:N3}}" Width="*"/>
+                                    <DataGridTextColumn Header="مقدار پیشنهادی تأمین" Binding="{Binding SuggestedReplenishmentQuantity, StringFormat={}{0:N3}}" Width="*"/>
+                                    <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusTitle}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="ارزش موجودی صرفاً برآوردی و بر اساس قیمت خرید فعلی ثبت‌شده برای کالاهاست؛ بهای تمام‌شده تاریخی یا روش میانگین موزون نیست." FontSize="10" Foreground="#8490A0" TextWrapping="Wrap" Margin="0,0,0,10"/>
                             <Border Background="#F7F9FC" CornerRadius="10" Padding="12" Margin="0,0,0,12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -1067,6 +1086,14 @@
                                             </StackPanel>
                                         </Border>
                                     </UniformGrid>
+                                    <TextBlock Text="موجودی صندوق‌ها و حساب‌های بانکی" FontWeight="Bold" Foreground="#253247" Margin="0,12,0,6"/>
+                                    <DataGrid x:Name="FinanceDashboardAccountsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="28" MaxHeight="150">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="حساب" Binding="{Binding Name}" Width="*"/>
+                                            <DataGridTextColumn Header="نوع" Binding="{Binding TypeTitle}" Width="90"/>
+                                            <DataGridTextColumn Header="موجودی جاری (ریال)" Binding="{Binding CurrentBalance, StringFormat=N0}" Width="170"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
                                 </Grid>
                             </Border>
                             <Border Background="#F7F9FC" CornerRadius="10" Padding="14" Margin="0,16,0,10">
@@ -1136,7 +1163,8 @@
                                     <DataGrid x:Name="DueItemsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30" MaxHeight="220" Margin="0,10,0,0">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="نوع" Binding="{Binding PartyType}" Width="100"/>
-                                            <DataGridTextColumn Header="شناسه طرف حساب" Binding="{Binding PartyId}" Width="2*"/>
+                                            <DataGridTextColumn Header="طرف حساب" Binding="{Binding PartyName}" Width="2*"/>
+                                            <DataGridTextColumn Header="شناسه" Binding="{Binding PartyId}" Width="2*"/>
                                             <DataGridTextColumn Header="مانده (ریال)" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="140"/>
                                             <DataGridTextColumn Header="سررسید" Binding="{Binding DueDate, StringFormat=yyyy/MM/dd}" Width="110"/>
                                             <DataGridTextColumn Header="روزهای تأخیر" Binding="{Binding DaysOverdue}" Width="100"/>
