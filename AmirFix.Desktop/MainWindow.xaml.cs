@@ -1477,7 +1477,8 @@ public partial class MainWindow : Window
 
     private sealed class FinancePaymentRow
     {
-        public int Direction { get; set; }\n        public string DirectionTitle { get; set; } = "—";
+        public int Direction { get; set; }       
+        public string DirectionTitle { get; set; } = "—";
         public string PartyName { get; set; } = "—";
         public decimal Amount { get; set; }
         public DateTime PaymentDate { get; set; }
