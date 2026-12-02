@@ -622,7 +622,7 @@ public partial class MainWindow : Window
             var dashboard = await ApiClient.GetFromJsonAsync<FinancialDashboardLookup>(url, JsonOptions)
                 ?? throw new InvalidOperationException("داشبورد مالی دریافت نشد.");
             FinanceDashboardCashText.Text = ToPersianDigits(dashboard.CashFlow.NetCashFlow.ToString("N0")) + " ریال";
-            FinanceDashboardProfitText.Text = ToPersianDigits(dashboard.ProfitLoss.OperatingResultBeforeCostOfGoods.ToString("N0")) + " ریال";
+            FinanceDashboardProfitText.Text = ToPersianDigits(dashboard.ProfitLoss.OperatingResult.ToString("N0")) + " ریال";
             FinanceDashboardOverdueText.Text = ToPersianDigits((dashboard.Due.OverdueReceivable + dashboard.Due.OverduePayable).ToString("N0")) + " ریال";
             FinanceDashboardAccountsGrid.ItemsSource = dashboard.FinanceAccounts.Select(x => new FinanceDashboardAccountRow
             {
