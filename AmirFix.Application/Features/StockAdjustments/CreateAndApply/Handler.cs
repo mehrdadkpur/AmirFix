@@ -82,7 +82,7 @@ public sealed class CreateAndApplyStockAdjustmentHandler
             }
 
             await _costing.ConsumeAsync(request.WarehouseId, request.ProductId, request.Quantity,
-                "StockAdjustment", Guid.NewGuid(), cancellationToken);
+                "StockAdjustment", adjustment.Id, cancellationToken);
             stock.Decrease(request.Quantity);
         }
 
