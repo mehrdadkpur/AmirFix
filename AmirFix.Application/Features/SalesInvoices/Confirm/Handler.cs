@@ -10,6 +10,7 @@ namespace AmirFix.Application.Features.SalesInvoices.Confirm;
 
 public sealed class ConfirmSalesInvoiceHandler : IRequestHandler<ConfirmSalesInvoiceCommand>
 {
+    private readonly IInventoryCostingService _costing;
     private readonly ISalesInvoiceRepository _invoices;
     private readonly ISalesInvoiceItemRepository _items;
     private readonly IStockRepository _stocks;
@@ -19,13 +20,14 @@ public sealed class ConfirmSalesInvoiceHandler : IRequestHandler<ConfirmSalesInv
 
     public ConfirmSalesInvoiceHandler(ISalesInvoiceRepository invoices, ISalesInvoiceItemRepository items,
         IStockRepository stocks, IInventoryTransactionRepository transactions,
-        IReceivableRepository receivables, IUnitOfWork unitOfWork)
+        IReceivableRepository receivables, IInventoryCostingService costing, IUnitOfWork unitOfWork)
     {
         _invoices = invoices;
         _items = items;
         _stocks = stocks;
         _transactions = transactions;
         _receivables = receivables;
+        _costing = costing;
         _unitOfWork = unitOfWork;
     }
 
@@ -68,6 +70,8 @@ public sealed class ConfirmSalesInvoiceHandler : IRequestHandler<ConfirmSalesInv
 
         foreach (var line in lines)
         {
+            await _costing.ConsumeAsync(invoice.WarehouseId, line.ProductId, line.Quantity,
+                "SalesInvoiceItem", line.Id, cancellationToken);
             stockByProduct[line.ProductId].Decrease(line.Quantity);
             await _transactions.AddAsync(
                 InventoryTransaction.Create(invoice.WarehouseId, line.ProductId,
