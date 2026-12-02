@@ -11,6 +11,8 @@ namespace AmirFix.Application.Features.InventoryTransactions.Create;
 
 public sealed class CreateInventoryTransactionHandler : IRequestHandler<CreateInventoryTransactionCommand, InventoryTransactionDto>
 {
+
+        private readonly IInventoryCostingService _costing;
     private readonly IInventoryTransactionRepository _transactionRepository;
     private readonly IWarehouseRepository _warehouseRepository;
     private readonly IProductRepository _productRepository;
@@ -22,12 +24,14 @@ public sealed class CreateInventoryTransactionHandler : IRequestHandler<CreateIn
         IWarehouseRepository warehouseRepository,
         IProductRepository productRepository,
         IStockRepository stockRepository,
+        IInventoryCostingService costing,
         IUnitOfWork unitOfWork)
     {
         _transactionRepository = transactionRepository;
         _warehouseRepository = warehouseRepository;
         _productRepository = productRepository;
         _stockRepository = stockRepository;
+        _costing = costing;
         _unitOfWork = unitOfWork;
     }
 
@@ -101,6 +105,13 @@ public sealed class CreateInventoryTransactionHandler : IRequestHandler<CreateIn
             request.ReferenceType,
             request.ReferenceId,
             request.Description);
+
+        if (direction == StockDirection.Inbound)
+            await _costing.ReceiveAsync(request.WarehouseId, request.ProductId, request.Quantity,
+                request.UnitPrice, request.Type.ToString(), transaction.Id, cancellationToken);
+        else
+            await _costing.ConsumeAsync(request.WarehouseId, request.ProductId, request.Quantity,
+                request.Type.ToString(), transaction.Id, cancellationToken);
 
         await _transactionRepository.AddAsync(
             transaction,
