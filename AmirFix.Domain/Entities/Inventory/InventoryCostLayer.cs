@@ -13,7 +13,7 @@ public sealed class InventoryCostLayer : BaseEntity
     private InventoryCostLayer() { }
 
     public static InventoryCostLayer Create(Guid warehouseId, Guid productId, decimal quantity,
-        decimal unitCost, string sourceType, Guid? sourceId = null)
+        decimal unitCost, string sourceType, Guid? sourceId = null, DateTime? receivedAt = null)
     {
         if (warehouseId == Guid.Empty || productId == Guid.Empty) throw new ArgumentException("Warehouse and product are required.");
         if (quantity <= 0 || unitCost < 0) throw new ArgumentOutOfRangeException(nameof(quantity));
@@ -22,6 +22,7 @@ public sealed class InventoryCostLayer : BaseEntity
             ReceivedQuantity = quantity, RemainingQuantity = quantity, UnitCost = unitCost,
             SourceType = sourceType.Trim(), SourceId = sourceId };
         entity.MarkAsCreated();
+        if (receivedAt.HasValue) entity.CreatedAt = receivedAt.Value;
         return entity;
     }
 
