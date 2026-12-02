@@ -13,16 +13,22 @@ public sealed class CreateAndApplyStockAdjustmentHandler
     private readonly IStockRepository _stocks;
     private readonly IInventoryTransactionRepository _transactions;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IProductRepository _products;
+    private readonly IInventoryCostingService _costing;
 
     public CreateAndApplyStockAdjustmentHandler(
         IStockAdjustmentRepository adjustments,
         IStockRepository stocks,
         IInventoryTransactionRepository transactions,
+        IProductRepository products,
+        IInventoryCostingService costing,
         IUnitOfWork unitOfWork)
     {
         _adjustments = adjustments;
         _stocks = stocks;
         _transactions = transactions;
+        _products = products;
+        _costing = costing;
         _unitOfWork = unitOfWork;
     }
 
@@ -55,6 +61,10 @@ public sealed class CreateAndApplyStockAdjustmentHandler
 
         if (request.IsIncrease)
         {
+            var product = await _products.GetByIdAsync(request.ProductId, cancellationToken)
+                ?? throw new KeyNotFoundException("Product not found.");
+            await _costing.ReceiveAsync(request.WarehouseId, request.ProductId, request.Quantity,
+                product.PurchasePrice, "StockAdjustment", Guid.NewGuid(), cancellationToken);
             stock.Increase(request.Quantity);
         }
         else
@@ -68,6 +78,8 @@ public sealed class CreateAndApplyStockAdjustmentHandler
                     request.Quantity);
             }
 
+            await _costing.ConsumeAsync(request.WarehouseId, request.ProductId, request.Quantity,
+                "StockAdjustment", Guid.NewGuid(), cancellationToken);
             stock.Decrease(request.Quantity);
         }
 
