@@ -291,6 +291,7 @@ public partial class MainWindow : Window
             InventoryLowStockCountText.Text = ToPersianDigits(stockSummary.LowStockCount);
             InventoryOutOfStockCountText.Text = ToPersianDigits(stockSummary.OutOfStockCount);
             InventoryEstimatedValueText.Text = ToPersianDigits(stockSummary.EstimatedInventoryValue.ToString("N0"));
+            InventoryFifoValueText.Text = ToPersianDigits(stockSummary.FifoInventoryValue.ToString("N0"));
             InventoryAlertsGrid.ItemsSource = stockSummary.Alerts;
             InventoryWarehouseFilter.ItemsSource = warehouses;
             InventoryProductFilter.ItemsSource = products;
@@ -648,7 +649,9 @@ public partial class MainWindow : Window
             ProfitSalesText.Text = ToPersianDigits(report.SalesRevenue.ToString("N0")) + " ریال";
             ProfitOtherIncomeText.Text = ToPersianDigits(report.OtherIncome.ToString("N0")) + " ریال";
             ProfitExpensesText.Text = ToPersianDigits(report.OperatingExpenses.ToString("N0")) + " ریال";
-            ProfitResultText.Text = ToPersianDigits(report.OperatingResultBeforeCostOfGoods.ToString("N0")) + " ریال";
+            ProfitCostOfGoodsText.Text = ToPersianDigits(report.CostOfGoodsSold.ToString("N0")) + " ریال";
+            ProfitGrossProfitText.Text = ToPersianDigits(report.GrossProfit.ToString("N0")) + " ریال";
+            ProfitResultText.Text = ToPersianDigits(report.OperatingResult.ToString("N0")) + " ریال";
             ProfitLossNoteText.Text = report.Note;
         }
         catch (Exception ex) { ProfitLossNoteText.Text = "دریافت گزارش سود و زیان ناموفق بود: " + ex.Message; }
@@ -1040,6 +1043,9 @@ public partial class MainWindow : Window
             SalesReportAverageText.Text = ToPersianDigits(report.AverageInvoiceAmount.ToString("N0")) + " ریال";
             SalesReportQuantityText.Text = ToPersianDigits(report.TotalQuantitySold.ToString("N2"));
             SalesReportDiscountText.Text = ToPersianDigits(report.TotalDiscount.ToString("N0")) + " ریال";
+            SalesReportCostText.Text = ToPersianDigits(report.CostOfGoodsSold.ToString("N0")) + " ریال";
+            SalesReportGrossProfitText.Text = ToPersianDigits(report.GrossProfit.ToString("N0")) + " ریال";
+            SalesReportUncostedText.Text = ToPersianDigits(report.UncostedSalesItemCount);
             SalesTopProductsGrid.ItemsSource = report.TopProducts;
             SalesTopCustomersGrid.ItemsSource = report.TopCustomers;
             SalesDailyReportGrid.ItemsSource = report.DailySales;
@@ -1341,6 +1347,7 @@ public partial class MainWindow : Window
         public int OutOfStockCount { get; set; }
         public decimal TotalQuantity { get; set; }
         public decimal EstimatedInventoryValue { get; set; }
+        public decimal FifoInventoryValue { get; set; }
         public List<InventoryStockAlertSummary> Alerts { get; set; } = [];
     }
 
@@ -1357,6 +1364,7 @@ public partial class MainWindow : Window
         public decimal SuggestedReplenishmentQuantity { get; set; }
         public decimal CurrentPurchasePrice { get; set; }
         public decimal EstimatedStockValue { get; set; }
+        public decimal FifoStockValue { get; set; }
         public bool IsOutOfStock { get; set; }
         public string StatusTitle => IsOutOfStock ? "ناموجود" : "زیر حداقل";
     }
@@ -1513,8 +1521,11 @@ public partial class MainWindow : Window
     {
         public decimal SalesRevenue { get; set; }
         public decimal OtherIncome { get; set; }
+        public decimal CostOfGoodsSold { get; set; }
+        public decimal GrossProfit { get; set; }
         public decimal OperatingExpenses { get; set; }
-        public decimal OperatingResultBeforeCostOfGoods { get; set; }
+        public decimal OperatingResult { get; set; }
+        public int UncostedSalesItemCount { get; set; }
         public string Note { get; set; } = "";
     }
 
@@ -1593,6 +1604,9 @@ public partial class MainWindow : Window
         public decimal AverageInvoiceAmount { get; set; }
         public decimal TotalQuantitySold { get; set; }
         public decimal TotalDiscount { get; set; }
+        public decimal CostOfGoodsSold { get; set; }
+        public decimal GrossProfit { get; set; }
+        public int UncostedSalesItemCount { get; set; }
         public List<SalesProductPerformanceLookup> TopProducts { get; set; } = [];
         public List<SalesCustomerPerformanceLookup> TopCustomers { get; set; } = [];
         public List<SalesDailyPerformanceLookup> DailySales { get; set; } = [];
@@ -1606,6 +1620,8 @@ public partial class MainWindow : Window
         public string? ProductCode { get; set; }
         public decimal QuantitySold { get; set; }
         public decimal SalesAmount { get; set; }
+        public decimal CostOfGoodsSold { get; set; }
+        public decimal GrossProfit { get; set; }
         public int InvoiceCount { get; set; }
     }
 
