@@ -464,6 +464,15 @@
                                         <Border Background="#FFF1EF" CornerRadius="8" Padding="9" Margin="2">
                                             <StackPanel><TextBlock Text="تخفیف اقلام" FontSize="10" Foreground="#A34D3E"/><TextBlock x:Name="SalesReportDiscountText" Text="—" FontWeight="Bold" Foreground="#A34D3E" Margin="0,4,0,0"/></StackPanel>
                                         </Border>
+                                        <Border Background="#F4F0FF" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="بهای تمام‌شده FIFO" FontSize="10" Foreground="#6C5B9B"/><TextBlock x:Name="SalesReportCostText" Text="—" FontWeight="Bold" Foreground="#58468C" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
+                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="سود ناخالص" FontSize="10" Foreground="#39765C"/><TextBlock x:Name="SalesReportGrossProfitText" Text="—" FontWeight="Bold" Foreground="#236B4D" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
+                                        <Border Background="#FFF6E8" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="اقلام بدون بهای ثبت‌شده" FontSize="10" Foreground="#94703B"/><TextBlock x:Name="SalesReportUncostedText" Text="—" FontWeight="Bold" Foreground="#A56B2A" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
                                     </UniformGrid>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
