@@ -1,6 +1,7 @@
 using AmirFix.Application.Abstractions.Persistence;
 using AmirFix.Domain.Entities.Inventory;
 using Microsoft.EntityFrameworkCore;
+using AmirFix.Domain.Entities.Sales;
 
 namespace AmirFix.Infrastructure.Persistence;
 
@@ -68,5 +69,70 @@ public sealed class InventoryCostingService : IInventoryCostingService
                 group.Sum(x => x.RemainingQuantity),
                 group.Sum(x => x.RemainingQuantity * x.UnitCost)))
             .ToListAsync(cancellationToken);
+    }
+    public async Task RestoreSalesReturnAsync(Guid salesInvoiceItemId, Guid warehouseId, Guid productId,
+        decimal quantity, Guid returnTransactionId, CancellationToken cancellationToken)
+    {
+        if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
+
+        var saleItem = await _db.SalesInvoiceItems
+            .Join(_db.SalesInvoices, item => item.SalesInvoiceId, invoice => invoice.Id,
+                (item, invoice) => new { Item = item, Invoice = invoice })
+            .Where(x => x.Item.Id == salesInvoiceItemId)
+            .Select(x => new
+            {
+                x.Item.Id,
+                x.Item.ProductId,
+                x.Item.Quantity,
+                x.Invoice.WarehouseId,
+                x.Invoice.Status
+            })
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException("Original confirmed sales invoice item was not found.");
+
+        if (saleItem.Status != SalesInvoiceStatus.Confirmed ||
+            saleItem.WarehouseId != warehouseId || saleItem.ProductId != productId)
+            throw new InvalidOperationException("Customer return must reference an item from a confirmed sale in the same warehouse and product.");
+
+        var previouslyReturned = await _db.InventoryTransactions
+            .Where(x => x.Type == InventoryTransactionType.CustomerReturn &&
+                        x.ReferenceType == "SalesInvoiceItem" &&
+                        x.ReferenceId == salesInvoiceItemId)
+            .SumAsync(x => (decimal?)x.Quantity, cancellationToken) ?? 0m;
+
+        if (previouslyReturned + quantity > saleItem.Quantity)
+            throw new InvalidOperationException("Returned quantity cannot exceed the original sold quantity.");
+
+        var allocations = await (
+            from consumption in _db.InventoryCostConsumptions
+            join layer in _db.InventoryCostLayers on consumption.CostLayerId equals layer.Id
+            where consumption.ConsumerType == "SalesInvoiceItem" &&
+                  consumption.ConsumerId == salesInvoiceItemId
+            orderby consumption.CreatedAt descending, consumption.Id descending
+            select new
+            {
+                consumption.Quantity,
+                layer.UnitCost,
+                layer.CreatedAt
+            }).ToListAsync(cancellationToken);
+
+        var allocatedQuantity = allocations.Sum(x => x.Quantity);
+        if (allocatedQuantity < saleItem.Quantity || allocations.Count == 0)
+            throw new InvalidOperationException("Original FIFO cost allocations are incomplete; customer return cannot be costed safely.");
+
+        var remaining = quantity;
+        foreach (var allocation in allocations)
+        {
+            if (remaining <= 0) break;
+            var restoreQuantity = Math.Min(remaining, allocation.Quantity);
+            await _db.InventoryCostLayers.AddAsync(
+                InventoryCostLayer.Create(warehouseId, productId, restoreQuantity, allocation.UnitCost,
+                    "CustomerReturn", returnTransactionId, allocation.CreatedAt),
+                cancellationToken);
+            remaining -= restoreQuantity;
+        }
+
+        if (remaining > 0)
+            throw new InvalidOperationException("Original FIFO allocations could not cover the returned quantity.");
     }
 }
