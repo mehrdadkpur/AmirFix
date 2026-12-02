@@ -10,10 +10,10 @@ public sealed class InventoryCostingService : IInventoryCostingService
     public InventoryCostingService(AmirFixDbContext db) => _db = db;
 
     public async Task ReceiveAsync(Guid warehouseId, Guid productId, decimal quantity, decimal unitCost,
-        string sourceType, Guid? sourceId, CancellationToken cancellationToken)
+        string sourceType, Guid? sourceId, CancellationToken cancellationToken, DateTime? receivedAt = null)
     {
         await _db.InventoryCostLayers.AddAsync(
-            InventoryCostLayer.Create(warehouseId, productId, quantity, unitCost, sourceType, sourceId),
+            InventoryCostLayer.Create(warehouseId, productId, quantity, unitCost, sourceType, sourceId, receivedAt),
             cancellationToken);
     }
 
@@ -40,7 +40,7 @@ public sealed class InventoryCostingService : IInventoryCostingService
             await _db.InventoryCostConsumptions.AddAsync(
                 InventoryCostConsumption.Create(layer.Id, consumerType, consumerId, take, layer.UnitCost),
                 cancellationToken);
-            slices.Add(new InventoryCostSlice(take, layer.UnitCost));
+            slices.Add(new InventoryCostSlice(take, layer.UnitCost, layer.CreatedAt));
             remaining -= take;
         }
         return slices;
