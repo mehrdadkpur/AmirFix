@@ -108,7 +108,7 @@ public sealed class InventoryCostingService : IInventoryCostingService
             join layer in _db.InventoryCostLayers on consumption.CostLayerId equals layer.Id
             where consumption.ConsumerType == "SalesInvoiceItem" &&
                   consumption.ConsumerId == salesInvoiceItemId
-            orderby consumption.CreatedAt descending, consumption.Id descending
+            orderby layer.CreatedAt descending, layer.Id descending, consumption.CreatedAt descending
             select new
             {
                 consumption.Quantity,
