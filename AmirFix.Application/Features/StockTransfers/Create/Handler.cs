@@ -9,6 +9,7 @@ namespace AmirFix.Application.Features.StockTransfers.Create;
 public sealed class CreateStockTransferHandler
     : IRequestHandler<CreateStockTransferCommand, Guid>
 {
+    private readonly IInventoryCostingService _costing;
     private readonly IWarehouseRepository _warehouses;
     private readonly IProductRepository _products;
     private readonly IStockRepository _stocks;
@@ -20,12 +21,14 @@ public sealed class CreateStockTransferHandler
         IProductRepository products,
         IStockRepository stocks,
         IInventoryTransactionRepository transactions,
+        IInventoryCostingService costing,
         IUnitOfWork unitOfWork)
     {
         _warehouses = warehouses;
         _products = products;
         _stocks = stocks;
         _transactions = transactions;
+        _costing = costing;
         _unitOfWork = unitOfWork;
     }
 
@@ -89,6 +92,12 @@ public sealed class CreateStockTransferHandler
 
             await _stocks.AddAsync(destinationStock, cancellationToken);
         }
+
+        var costSlices = await _costing.ConsumeAsync(request.SourceWarehouseId, request.ProductId,
+            request.Quantity, "StockTransfer", transferId, cancellationToken);
+        foreach (var slice in costSlices)
+            await _costing.ReceiveAsync(request.DestinationWarehouseId, request.ProductId,
+                slice.Quantity, slice.UnitCost, "StockTransfer", transferId, cancellationToken);
 
         sourceStock.Decrease(request.Quantity);
         destinationStock.Increase(request.Quantity);
