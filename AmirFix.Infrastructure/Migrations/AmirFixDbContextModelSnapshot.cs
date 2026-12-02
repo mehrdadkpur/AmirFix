@@ -892,59 +892,105 @@ namespace AmirFix.Infrastructure.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
+            modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryCostConsumption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ConsumerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ConsumerType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("CostLayerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("TotalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CostLayerId");
+
+                    b.HasIndex("ConsumerType", "ConsumerId");
+
+                    b.ToTable("InventoryCostConsumptions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_InventoryCostConsumptions_Cost", "[UnitCost] >= 0 AND [TotalCost] >= 0");
+
+                            t.HasCheckConstraint("CK_InventoryCostConsumptions_Quantity", "[Quantity] > 0");
+                        });
+                });
+
             modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryCostLayer", b =>
                 {
-                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier");
-                    b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");
-                    b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2");
-                    b.Property<Guid>("WarehouseId").HasColumnType("uniqueidentifier");
-                    b.Property<Guid>("ProductId").HasColumnType("uniqueidentifier");
-                    b.Property<string>("SourceType").IsRequired().HasMaxLength(40).HasColumnType("nvarchar(40)");
-                    b.Property<Guid?>("SourceId").HasColumnType("uniqueidentifier");
-                    b.Property<decimal>("ReceivedQuantity").HasPrecision(18,3).HasColumnType("decimal(18,3)");
-                    b.Property<decimal>("RemainingQuantity").HasPrecision(18,3).HasColumnType("decimal(18,3)");
-                    b.Property<decimal>("UnitCost").HasPrecision(18,2).HasColumnType("decimal(18,2)");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("ReceivedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("RemainingQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
+
                     b.HasIndex("ProductId");
-                    b.HasIndex("WarehouseId");
+
                     b.HasIndex("WarehouseId", "ProductId", "CreatedAt", "Id");
-                    b.ToTable("InventoryCostLayers", t =>
+
+                    b.ToTable("InventoryCostLayers", null, t =>
                         {
                             t.HasCheckConstraint("CK_InventoryCostLayers_Quantities", "[ReceivedQuantity] > 0 AND [RemainingQuantity] >= 0 AND [RemainingQuantity] <= [ReceivedQuantity]");
+
                             t.HasCheckConstraint("CK_InventoryCostLayers_UnitCost", "[UnitCost] >= 0");
                         });
-                });
-
-            modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryCostConsumption", b =>
-                {
-                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier");
-                    b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");
-                    b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2");
-                    b.Property<Guid>("CostLayerId").HasColumnType("uniqueidentifier");
-                    b.Property<string>("ConsumerType").IsRequired().HasMaxLength(50).HasColumnType("nvarchar(50)");
-                    b.Property<Guid>("ConsumerId").HasColumnType("uniqueidentifier");
-                    b.Property<decimal>("Quantity").HasPrecision(18,3).HasColumnType("decimal(18,3)");
-                    b.Property<decimal>("UnitCost").HasPrecision(18,2).HasColumnType("decimal(18,2)");
-                    b.Property<decimal>("TotalCost").HasPrecision(18,2).HasColumnType("decimal(18,2)");
-                    b.HasKey("Id");
-                    b.HasIndex("CostLayerId");
-                    b.HasIndex("ConsumerType", "ConsumerId");
-                    b.ToTable("InventoryCostConsumptions", t =>
-                        {
-                            t.HasCheckConstraint("CK_InventoryCostConsumptions_Quantity", "[Quantity] > 0");
-                            t.HasCheckConstraint("CK_InventoryCostConsumptions_Cost", "[UnitCost] >= 0 AND [TotalCost] >= 0");
-                        });
-                });
-
-            modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryCostLayer", b =>
-                {
-                    b.HasOne("AmirFix.Domain.Entities.Catalog.Product", null).WithMany().HasForeignKey("ProductId").OnDelete(DeleteBehavior.Restrict).IsRequired();
-                    b.HasOne("AmirFix.Domain.Entities.Inventory.Warehouse", null).WithMany().HasForeignKey("WarehouseId").OnDelete(DeleteBehavior.Restrict).IsRequired();
-                });
-
-            modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryCostConsumption", b =>
-                {
-                    b.HasOne("AmirFix.Domain.Entities.Inventory.InventoryCostLayer", null).WithMany().HasForeignKey("CostLayerId").OnDelete(DeleteBehavior.Restrict).IsRequired();
                 });
 
             modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryTransaction", b =>
@@ -1615,6 +1661,30 @@ namespace AmirFix.Infrastructure.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryCostConsumption", b =>
+                {
+                    b.HasOne("AmirFix.Domain.Entities.Inventory.InventoryCostLayer", null)
+                        .WithMany()
+                        .HasForeignKey("CostLayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryCostLayer", b =>
+                {
+                    b.HasOne("AmirFix.Domain.Entities.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AmirFix.Domain.Entities.Inventory.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AmirFix.Domain.Entities.Inventory.InventoryTransaction", b =>
