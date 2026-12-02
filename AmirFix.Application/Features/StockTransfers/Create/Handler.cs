@@ -93,6 +93,7 @@ public sealed class CreateStockTransferHandler
             await _stocks.AddAsync(destinationStock, cancellationToken);
         }
 
+        var transferId = Guid.NewGuid();
         var costSlices = await _costing.ConsumeAsync(request.SourceWarehouseId, request.ProductId,
             request.Quantity, "StockTransfer", transferId, cancellationToken);
         foreach (var slice in costSlices)
@@ -102,7 +103,6 @@ public sealed class CreateStockTransferHandler
         sourceStock.Decrease(request.Quantity);
         destinationStock.Increase(request.Quantity);
 
-        var transferId = Guid.NewGuid();
         var description = string.IsNullOrWhiteSpace(request.Description)
             ? null
             : request.Description.Trim();
