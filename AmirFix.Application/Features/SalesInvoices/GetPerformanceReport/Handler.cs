@@ -39,25 +39,24 @@ public sealed class GetSalesPerformanceReportHandler
             (!from.HasValue || date >= from.Value) &&
             (!toExclusive.HasValue || date < toExclusive.Value);
 
-        var invoicesTask = _invoices.GetAllAsync(cancellationToken);
-        var itemsTask = _items.GetAllAsync(cancellationToken);
-        var productsTask = _products.GetAllAsync(cancellationToken);
-        var customersTask = _customers.GetAllAsync(cancellationToken);
+        // Repositories share the scoped EF Core DbContext; execute queries sequentially.
+        var allInvoices = await _invoices.GetAllAsync(cancellationToken);
+        var allItems = await _items.GetAllAsync(cancellationToken);
+        var allProducts = await _products.GetAllAsync(cancellationToken);
+        var allCustomers = await _customers.GetAllAsync(cancellationToken);
 
-        await Task.WhenAll(invoicesTask, itemsTask, productsTask, customersTask);
-
-        var invoices = (await invoicesTask)
+        var invoices = allInvoices
             .Where(x => x.Status == SalesInvoiceStatus.Confirmed && InRange(x.InvoiceDate))
             .ToList();
 
         var invoiceIds = invoices.Select(x => x.Id).ToHashSet();
         var invoiceById = invoices.ToDictionary(x => x.Id);
-        var items = (await itemsTask)
+        var items = allItems
             .Where(x => invoiceIds.Contains(x.SalesInvoiceId))
             .ToList();
 
-        var productMap = (await productsTask).ToDictionary(x => x.Id);
-        var customerMap = (await customersTask).ToDictionary(x => x.Id);
+        var productMap = allProducts.ToDictionary(x => x.Id);
+        var customerMap = allCustomers.ToDictionary(x => x.Id);
 
         var totalSales = invoices.Sum(x => x.TotalAmount);
         var totalQuantity = items.Sum(x => x.Quantity);
