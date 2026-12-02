@@ -59,12 +59,15 @@ public sealed class CreateAndApplyStockAdjustmentHandler
             await _stocks.AddAsync(stock, cancellationToken);
         }
 
+        var adjustment = StockAdjustment.Create(
+            request.WarehouseId, request.ProductId, request.Quantity, request.IsIncrease, request.Reason);
+
         if (request.IsIncrease)
         {
             var product = await _products.GetByIdAsync(request.ProductId, cancellationToken)
                 ?? throw new KeyNotFoundException("Product not found.");
             await _costing.ReceiveAsync(request.WarehouseId, request.ProductId, request.Quantity,
-                product.PurchasePrice, "StockAdjustment", Guid.NewGuid(), cancellationToken);
+                product.PurchasePrice, "StockAdjustment", adjustment.Id, cancellationToken);
             stock.Increase(request.Quantity);
         }
         else
