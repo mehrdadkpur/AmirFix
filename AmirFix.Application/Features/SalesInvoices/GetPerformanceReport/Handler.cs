@@ -11,17 +11,20 @@ public sealed class GetSalesPerformanceReportHandler
     private readonly ISalesInvoiceItemRepository _items;
     private readonly IProductRepository _products;
     private readonly ICustomerRepository _customers;
+    private readonly IInventoryCostingService _costing;
 
     public GetSalesPerformanceReportHandler(
         ISalesInvoiceRepository invoices,
         ISalesInvoiceItemRepository items,
         IProductRepository products,
-        ICustomerRepository customers)
+        ICustomerRepository customers,
+        IInventoryCostingService costing)
     {
         _invoices = invoices;
         _items = items;
         _products = products;
         _customers = customers;
+        _costing = costing;
     }
 
     public async Task<SalesPerformanceReportDto> Handle(
@@ -58,6 +61,9 @@ public sealed class GetSalesPerformanceReportHandler
         var productMap = allProducts.ToDictionary(x => x.Id);
         var customerMap = allCustomers.ToDictionary(x => x.Id);
 
+        var costByItem = await _costing.GetConsumptionTotalsAsync("SalesInvoiceItem", items.Select(x => x.Id).ToArray(), cancellationToken);
+        var totalCost = items.Sum(x => costByItem.GetValueOrDefault(x.Id));
+        var uncostedItems = items.Count(x => !costByItem.ContainsKey(x.Id));
         var totalSales = invoices.Sum(x => x.TotalAmount);
         var totalQuantity = items.Sum(x => x.Quantity);
         var totalDiscount = items.Sum(x => x.DiscountAmount);
@@ -73,6 +79,8 @@ public sealed class GetSalesPerformanceReportHandler
                     product?.Code ?? "—",
                     group.Sum(x => x.Quantity),
                     group.Sum(x => x.TotalAmount),
+                    group.Sum(x => costByItem.GetValueOrDefault(x.Id)),
+                    group.Sum(x => x.TotalAmount) - group.Sum(x => costByItem.GetValueOrDefault(x.Id)),
                     group.Select(x => x.SalesInvoiceId).Distinct().Count());
             })
             .OrderByDescending(x => x.SalesAmount)
@@ -110,6 +118,9 @@ public sealed class GetSalesPerformanceReportHandler
             request.FromDate,
             request.ToDate,
             totalSales,
+            totalCost,
+            totalSales - totalCost,
+            uncostedItems,
             invoices.Count,
             invoices.Count == 0 ? 0 : totalSales / invoices.Count,
             totalQuantity,
@@ -117,6 +128,8 @@ public sealed class GetSalesPerformanceReportHandler
             topProducts,
             topCustomers,
             dailySales,
-            "فقط فاکتورهای فروش تأییدشده در گزارش محاسبه شده‌اند. این گزارش عملکرد فروش است و سود خالص یا بهای تمام‌شده کالای فروش‌رفته را محاسبه نمی‌کند.");
+            uncostedItems == 0
+                ? "بهای تمام‌شده بر اساس تخصیص‌های FIFO ثبت‌شده محاسبه شده است. سود ناخالص برابر فروش خالص اقلام منهای بهای تمام‌شده است؛ هزینه‌های عملیاتی در این گزارش منظور نشده‌اند."
+                : $"بهای تمام‌شده برای {uncostedItems} قلم فروش تخصیص FIFO ندارد (احتمالاً فروش قبل از شروع FIFO یا داده قدیمی). سود ناخالص فعلاً فقط بر اساس اقلام دارای بهای ثبت‌شده محاسبه شده و کامل نیست."));
     }
 }
