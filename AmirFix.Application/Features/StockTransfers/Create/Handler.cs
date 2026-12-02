@@ -98,7 +98,7 @@ public sealed class CreateStockTransferHandler
             request.Quantity, "StockTransfer", transferId, cancellationToken);
         foreach (var slice in costSlices)
             await _costing.ReceiveAsync(request.DestinationWarehouseId, request.ProductId,
-                slice.Quantity, slice.UnitCost, "StockTransfer", transferId, cancellationToken);
+                slice.Quantity, slice.UnitCost, "StockTransfer", transferId, cancellationToken, slice.ReceivedAt);
 
         sourceStock.Decrease(request.Quantity);
         destinationStock.Increase(request.Quantity);
