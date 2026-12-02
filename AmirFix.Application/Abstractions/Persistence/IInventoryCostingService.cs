@@ -11,4 +11,6 @@ public interface IInventoryCostingService
     Task<IReadOnlyDictionary<Guid, decimal>> GetConsumptionTotalsAsync(string consumerType,
         IReadOnlyCollection<Guid> consumerIds, CancellationToken cancellationToken);
     Task<IReadOnlyList<InventoryCostValuation>> GetInventoryValuationAsync(CancellationToken cancellationToken);
+    Task RestoreSalesReturnAsync(Guid salesInvoiceItemId, Guid warehouseId, Guid productId, decimal quantity,
+        Guid returnTransactionId, CancellationToken cancellationToken);
 }
