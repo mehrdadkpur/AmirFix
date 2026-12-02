@@ -45,4 +45,28 @@ public sealed class InventoryCostingService : IInventoryCostingService
         }
         return slices;
     }
+
+    public async Task<IReadOnlyDictionary<Guid, decimal>> GetConsumptionTotalsAsync(string consumerType,
+        IReadOnlyCollection<Guid> consumerIds, CancellationToken cancellationToken)
+    {
+        if (consumerIds.Count == 0) return new Dictionary<Guid, decimal>();
+        return await _db.InventoryCostConsumptions
+            .Where(x => x.ConsumerType == consumerType && consumerIds.Contains(x.ConsumerId))
+            .GroupBy(x => x.ConsumerId)
+            .Select(group => new { Id = group.Key, Total = group.Sum(x => x.TotalCost) })
+            .ToDictionaryAsync(x => x.Id, x => x.Total, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<InventoryCostValuation>> GetInventoryValuationAsync(CancellationToken cancellationToken)
+    {
+        return await _db.InventoryCostLayers
+            .Where(x => x.RemainingQuantity > 0)
+            .GroupBy(x => new { x.WarehouseId, x.ProductId })
+            .Select(group => new InventoryCostValuation(
+                group.Key.WarehouseId,
+                group.Key.ProductId,
+                group.Sum(x => x.RemainingQuantity),
+                group.Sum(x => x.RemainingQuantity * x.UnitCost)))
+            .ToListAsync(cancellationToken);
+    }
 }
