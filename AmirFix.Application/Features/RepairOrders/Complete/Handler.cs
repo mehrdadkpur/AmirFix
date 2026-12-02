@@ -9,6 +9,8 @@ namespace AmirFix.Application.Features.RepairOrders.Complete;
 public sealed class CompleteRepairOrderHandler
     : IRequestHandler<CompleteRepairOrderCommand>
 {
+
+    private readonly IInventoryCostingService _costing;
     private readonly IRepairOrderRepository _orders;
     private readonly IRepairPartRepository _parts;
     private readonly IStockRepository _stocks;
@@ -20,12 +22,14 @@ public sealed class CompleteRepairOrderHandler
         IRepairPartRepository parts,
         IStockRepository stocks,
         IInventoryTransactionRepository transactions,
+        IInventoryCostingService costing,
         IUnitOfWork unitOfWork)
     {
         _orders = orders;
         _parts = parts;
         _stocks = stocks;
         _transactions = transactions;
+        _costing = costing;
         _unitOfWork = unitOfWork;
     }
 
@@ -66,6 +70,8 @@ public sealed class CompleteRepairOrderHandler
                     part.Quantity);
             }
 
+            await _costing.ConsumeAsync(request.WarehouseId, part.ProductId, part.Quantity,
+                "RepairPart", part.Id, cancellationToken);
             stock.Decrease(part.Quantity);
 
             var transaction = InventoryTransaction.Create(
