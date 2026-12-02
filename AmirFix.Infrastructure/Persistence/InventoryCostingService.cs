@@ -121,10 +121,17 @@ public sealed class InventoryCostingService : IInventoryCostingService
             throw new InvalidOperationException("Original FIFO cost allocations are incomplete; customer return cannot be costed safely.");
 
         var remaining = quantity;
+        var alreadyReturnedToAllocate = previouslyReturned;
         foreach (var allocation in allocations)
         {
             if (remaining <= 0) break;
-            var restoreQuantity = Math.Min(remaining, allocation.Quantity);
+
+            var previouslyRestoredFromThisSlice = Math.Min(alreadyReturnedToAllocate, allocation.Quantity);
+            alreadyReturnedToAllocate -= previouslyRestoredFromThisSlice;
+            var sliceAvailable = allocation.Quantity - previouslyRestoredFromThisSlice;
+            if (sliceAvailable <= 0) continue;
+
+            var restoreQuantity = Math.Min(remaining, sliceAvailable);
             await _db.InventoryCostLayers.AddAsync(
                 InventoryCostLayer.Create(warehouseId, productId, restoreQuantity, allocation.UnitCost,
                     "CustomerReturn", returnTransactionId, allocation.CreatedAt),
