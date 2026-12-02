@@ -35,6 +35,8 @@ public partial class MainWindow : Window
         Loaded += MainWindow_Loaded;
         InvoiceDateInput.SelectedDate = DateTime.Today;
         SalesInvoiceDateInput.SelectedDate = DateTime.Today;
+        SalesReportFromDate.SelectedDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        SalesReportToDate.SelectedDate = DateTime.Today;
         FinanceDateInput.SelectedDate = DateTime.Today;
         FinanceExpenseDateInput.SelectedDate = DateTime.Today;
         FinanceIncomeDateInput.SelectedDate = DateTime.Today;
@@ -1010,6 +1012,45 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void LoadSalesPerformanceReport_Click(object sender, RoutedEventArgs e)
+        => await LoadSalesPerformanceReportAsync();
+
+    private async Task LoadSalesPerformanceReportAsync()
+    {
+        var from = SalesReportFromDate.SelectedDate;
+        var to = SalesReportToDate.SelectedDate;
+        if (from.HasValue && to.HasValue && from.Value.Date > to.Value.Date)
+        {
+            SalesPerformanceMessageText.Text = "تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.";
+            return;
+        }
+
+        try
+        {
+            var query = new List<string>();
+            if (from.HasValue) query.Add("fromDate=" + Uri.EscapeDataString(from.Value.ToString("yyyy-MM-dd")));
+            if (to.HasValue) query.Add("toDate=" + Uri.EscapeDataString(to.Value.ToString("yyyy-MM-dd")));
+            var url = "api/sales-invoices/report/performance" +
+                      (query.Count == 0 ? "" : "?" + string.Join("&", query));
+            var report = await ApiClient.GetFromJsonAsync<SalesPerformanceReportLookup>(url, JsonOptions)
+                ?? throw new InvalidOperationException("گزارش عملکرد فروش دریافت نشد.");
+
+            SalesReportTotalText.Text = ToPersianDigits(report.TotalSales.ToString("N0")) + " ریال";
+            SalesReportInvoiceCountText.Text = ToPersianDigits(report.InvoiceCount);
+            SalesReportAverageText.Text = ToPersianDigits(report.AverageInvoiceAmount.ToString("N0")) + " ریال";
+            SalesReportQuantityText.Text = ToPersianDigits(report.TotalQuantitySold.ToString("N2"));
+            SalesReportDiscountText.Text = ToPersianDigits(report.TotalDiscount.ToString("N0")) + " ریال";
+            SalesTopProductsGrid.ItemsSource = report.TopProducts;
+            SalesTopCustomersGrid.ItemsSource = report.TopCustomers;
+            SalesDailyReportGrid.ItemsSource = report.DailySales;
+            SalesPerformanceMessageText.Text = report.Note;
+        }
+        catch (Exception ex)
+        {
+            SalesPerformanceMessageText.Text = "دریافت گزارش عملکرد فروش ناموفق بود: " + ex.Message;
+        }
+    }
+
     private async void RefreshSales_Click(object sender, RoutedEventArgs e) => await LoadSalesDataAsync();
 
     private async void CreateSalesInvoice_Click(object sender, RoutedEventArgs e)
@@ -1543,6 +1584,44 @@ public partial class MainWindow : Window
         public string? LastName { get; set; }
         public bool IsActive { get; set; }
         public string DisplayName => $"{FirstName} {LastName}".Trim();
+    }
+
+    private sealed class SalesPerformanceReportLookup
+    {
+        public decimal TotalSales { get; set; }
+        public int InvoiceCount { get; set; }
+        public decimal AverageInvoiceAmount { get; set; }
+        public decimal TotalQuantitySold { get; set; }
+        public decimal TotalDiscount { get; set; }
+        public List<SalesProductPerformanceLookup> TopProducts { get; set; } = [];
+        public List<SalesCustomerPerformanceLookup> TopCustomers { get; set; } = [];
+        public List<SalesDailyPerformanceLookup> DailySales { get; set; } = [];
+        public string? Note { get; set; }
+    }
+
+    private sealed class SalesProductPerformanceLookup
+    {
+        public Guid ProductId { get; set; }
+        public string? ProductName { get; set; }
+        public string? ProductCode { get; set; }
+        public decimal QuantitySold { get; set; }
+        public decimal SalesAmount { get; set; }
+        public int InvoiceCount { get; set; }
+    }
+
+    private sealed class SalesCustomerPerformanceLookup
+    {
+        public Guid CustomerId { get; set; }
+        public string? CustomerName { get; set; }
+        public int InvoiceCount { get; set; }
+        public decimal SalesAmount { get; set; }
+    }
+
+    private sealed class SalesDailyPerformanceLookup
+    {
+        public DateTime Date { get; set; }
+        public decimal SalesAmount { get; set; }
+        public int InvoiceCount { get; set; }
     }
 
     private sealed class SalesInvoiceSummary
