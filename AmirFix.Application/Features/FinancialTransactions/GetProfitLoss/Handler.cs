@@ -9,12 +9,17 @@ public sealed class GetProfitLossHandler : IRequestHandler<GetProfitLossQuery, P
     private readonly ISalesInvoiceRepository _sales;
     private readonly IIncomeRepository _incomes;
     private readonly IExpenseRepository _expenses;
+    private readonly ISalesInvoiceItemRepository _salesItems;
+    private readonly IInventoryCostingService _costing;
 
-    public GetProfitLossHandler(ISalesInvoiceRepository sales, IIncomeRepository incomes, IExpenseRepository expenses)
+    public GetProfitLossHandler(ISalesInvoiceRepository sales, IIncomeRepository incomes, IExpenseRepository expenses,
+        ISalesInvoiceItemRepository salesItems, IInventoryCostingService costing)
     {
         _sales = sales;
         _incomes = incomes;
         _expenses = expenses;
+        _salesItems = salesItems;
+        _costing = costing;
     }
 
     public async Task<ProfitLossReportDto> Handle(GetProfitLossQuery request, CancellationToken cancellationToken)
@@ -30,6 +35,12 @@ public sealed class GetProfitLossHandler : IRequestHandler<GetProfitLossQuery, P
 
         var sales = (await _sales.GetAllAsync(cancellationToken))
             .Where(x => x.Status == SalesInvoiceStatus.Confirmed && InRange(x.InvoiceDate)).ToList();
+        var salesIds = sales.Select(x => x.Id).ToHashSet();
+        var salesItems = (await _salesItems.GetAllAsync(cancellationToken)).Where(x => salesIds.Contains(x.SalesInvoiceId)).ToList();
+        var costByItem = await _costing.GetConsumptionTotalsAsync("SalesInvoiceItem", salesItems.Select(x => x.Id).ToArray(), cancellationToken);
+        var costOfGoodsSold = salesItems.Sum(x => costByItem.GetValueOrDefault(x.Id));
+        var uncostedItems = salesItems.Count(x => !costByItem.ContainsKey(x.Id));
+
         var incomes = (await _incomes.GetAllAsync(cancellationToken))
             .Where(x => InRange(x.IncomeDate)).ToList();
         var expenses = (await _expenses.GetAllAsync(cancellationToken))
@@ -39,8 +50,12 @@ public sealed class GetProfitLossHandler : IRequestHandler<GetProfitLossQuery, P
         var otherIncome = incomes.Sum(x => x.Amount);
         var operatingExpenses = expenses.Sum(x => x.Amount);
 
-        return new ProfitLossReportDto(request.FromDate, request.ToDate, salesRevenue, otherIncome,
-            operatingExpenses, salesRevenue + otherIncome - operatingExpenses, sales.Count, false,
-            "این گزارش مقدماتی است: بهای تمام‌شده کالای فروش‌رفته و هزینه‌های عملیاتی غیر از هزینه‌های ثبت‌شده محاسبه نشده‌اند. دریافت و پرداخت‌های تسویه‌ای درآمد یا هزینه محسوب نشده‌اند.");
+        var grossProfit = salesRevenue - costOfGoodsSold;
+        var operatingResult = grossProfit + otherIncome - operatingExpenses;
+        var note = uncostedItems == 0
+            ? "بهای تمام‌شده بر اساس تخصیص‌های FIFO ثبت‌شده محاسبه شده است. هزینه‌های عملیاتی فقط شامل هزینه‌های ثبت‌شده در سیستم هستند؛ دریافت و پرداخت‌های تسویه‌ای درآمد یا هزینه محسوب نشده‌اند."
+            : $"هشدار: برای {uncostedItems} قلم فروش، تخصیص FIFO وجود ندارد (احتمالاً فروش قبل از شروع FIFO یا داده قدیمی). سود ناخالص و نتیجه عملیاتی کامل نیستند. هزینه‌های عملیاتی نیز فقط شامل هزینه‌های ثبت‌شده هستند.";
+        return new ProfitLossReportDto(request.FromDate, request.ToDate, salesRevenue, costOfGoodsSold,
+            grossProfit, otherIncome, operatingExpenses, operatingResult, sales.Count, uncostedItems, true, note);
     }
 }
