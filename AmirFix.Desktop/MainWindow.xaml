@@ -428,6 +428,77 @@
                                 </DataGrid.Columns>
                             </DataGrid>
                             <TextBlock x:Name="SalesMessageText" Text="" Foreground="#3867D6" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            <Border Background="#F7F9FC" CornerRadius="10" Padding="14" Margin="0,18,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="گزارش عملکرد فروش" FontSize="15" FontWeight="Bold" Foreground="#253247"/>
+                                    <TextBlock Text="تحلیل فروش تأییدشده، کالاهای پرفروش و مشتریان برتر در بازه انتخابی" FontSize="11" Foreground="#8490A0" Margin="0,4,0,10"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="از تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="SalesReportFromDate" Height="32"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="8,0">
+                                            <TextBlock Text="تا تاریخ" FontSize="10" Foreground="#788496" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="SalesReportToDate" Height="32"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Content="دریافت گزارش" Padding="16,6" VerticalAlignment="Bottom" Click="LoadSalesPerformanceReport_Click"/>
+                                    </Grid>
+                                    <UniformGrid Columns="4" Margin="0,0,0,12">
+                                        <Border Background="#EAF0FC" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="مجموع فروش" FontSize="10" Foreground="#52698F"/><TextBlock x:Name="SalesReportTotalText" Text="—" FontWeight="Bold" Foreground="#3159A8" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
+                                        <Border Background="#EAF7F1" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="فاکتور تأییدشده" FontSize="10" Foreground="#39765C"/><TextBlock x:Name="SalesReportInvoiceCountText" Text="—" FontWeight="Bold" Foreground="#236B4D" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
+                                        <Border Background="#FFF6E8" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="میانگین فاکتور" FontSize="10" Foreground="#94703B"/><TextBlock x:Name="SalesReportAverageText" Text="—" FontWeight="Bold" Foreground="#A56B2A" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
+                                        <Border Background="#F1EFFB" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="تعداد کالای فروخته‌شده" FontSize="10" Foreground="#6C5B9B"/><TextBlock x:Name="SalesReportQuantityText" Text="—" FontWeight="Bold" Foreground="#58468C" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                            <TextBlock Text="۱۰ کالای برتر بر اساس مبلغ فروش" FontSize="12" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,6"/>
+                                            <DataGrid x:Name="SalesTopProductsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="190" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="کالا" Binding="{Binding ProductName}" Width="2*"/>
+                                                    <DataGridTextColumn Header="تعداد" Binding="{Binding QuantitySold, StringFormat={}{0:N2}}" Width="*"/>
+                                                    <DataGridTextColumn Header="مبلغ فروش" Binding="{Binding SalesAmount, StringFormat={}{0:N0}}" Width="*"/>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                            <TextBlock Text="۱۰ مشتری برتر بر اساس مبلغ خرید" FontSize="12" FontWeight="SemiBold" Foreground="#344256" Margin="0,0,0,6"/>
+                                            <DataGrid x:Name="SalesTopCustomersGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="190" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="مشتری" Binding="{Binding CustomerName}" Width="2*"/>
+                                                    <DataGridTextColumn Header="فاکتور" Binding="{Binding InvoiceCount}" Width="*"/>
+                                                    <DataGridTextColumn Header="مبلغ فروش" Binding="{Binding SalesAmount, StringFormat={}{0:N0}}" Width="*"/>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="روند فروش روزانه" FontSize="12" FontWeight="SemiBold" Foreground="#344256" Margin="0,12,0,6"/>
+                                    <DataGrid x:Name="SalesDailyReportGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Height="150" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="تاریخ" Binding="{Binding Date, StringFormat={}{0:yyyy/MM/dd}}" Width="*"/>
+                                            <DataGridTextColumn Header="تعداد فاکتور" Binding="{Binding InvoiceCount}" Width="*"/>
+                                            <DataGridTextColumn Header="مبلغ فروش" Binding="{Binding SalesAmount, StringFormat={}{0:N0}}" Width="*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <TextBlock x:Name="SalesPerformanceMessageText" Text="برای مشاهده گزارش، بازه زمانی را انتخاب و دریافت گزارش را بزنید." FontSize="10" Foreground="#8490A0" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Border>
                     <Border x:Name="PurchasePanel" Style="{StaticResource Card}" Visibility="Collapsed">
