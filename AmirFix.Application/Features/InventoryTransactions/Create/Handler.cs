@@ -108,7 +108,7 @@ public sealed class CreateInventoryTransactionHandler : IRequestHandler<CreateIn
 
         if (request.Type == InventoryTransactionType.CustomerReturn)
         {
-            if (!string.Equals(request.ReferenceType, "SalesInvoiceItem", StringComparison.OrdinalIgnoreCase) ||
+            if (!string.Equals(request.ReferenceType, "SalesInvoiceItem", StringComparison.Ordinal) ||
                 request.ReferenceId is not Guid originalSalesItemId)
                 throw new ArgumentException("Customer returns must reference the original SalesInvoiceItem so FIFO cost can be reversed safely.");
 
