@@ -106,12 +106,25 @@ public sealed class CreateInventoryTransactionHandler : IRequestHandler<CreateIn
             request.ReferenceId,
             request.Description);
 
-        if (direction == StockDirection.Inbound)
+        if (request.Type == InventoryTransactionType.CustomerReturn)
+        {
+            if (!string.Equals(request.ReferenceType, "SalesInvoiceItem", StringComparison.OrdinalIgnoreCase) ||
+                request.ReferenceId is not Guid originalSalesItemId)
+                throw new ArgumentException("Customer returns must reference the original SalesInvoiceItem so FIFO cost can be reversed safely.");
+
+            await _costing.RestoreSalesReturnAsync(originalSalesItemId, request.WarehouseId, request.ProductId,
+                request.Quantity, transaction.Id, cancellationToken);
+        }
+        else if (direction == StockDirection.Inbound)
+        {
             await _costing.ReceiveAsync(request.WarehouseId, request.ProductId, request.Quantity,
                 request.UnitPrice, request.Type.ToString(), transaction.Id, cancellationToken);
+        }
         else
+        {
             await _costing.ConsumeAsync(request.WarehouseId, request.ProductId, request.Quantity,
                 request.Type.ToString(), transaction.Id, cancellationToken);
+        }
 
         await _transactionRepository.AddAsync(
             transaction,
