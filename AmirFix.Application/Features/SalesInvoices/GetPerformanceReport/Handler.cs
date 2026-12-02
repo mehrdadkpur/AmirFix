@@ -53,7 +53,6 @@ public sealed class GetSalesPerformanceReportHandler
             .ToList();
 
         var invoiceIds = invoices.Select(x => x.Id).ToHashSet();
-        var invoiceById = invoices.ToDictionary(x => x.Id);
         var items = allItems
             .Where(x => invoiceIds.Contains(x.SalesInvoiceId))
             .ToList();
