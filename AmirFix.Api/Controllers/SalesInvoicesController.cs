@@ -5,6 +5,7 @@ using AmirFix.Application.Features.SalesInvoices.Create;
 using AmirFix.Application.Features.SalesInvoices.GetAll;
 using AmirFix.Application.Features.SalesInvoices.GetById;
 using AmirFix.Application.Features.SalesInvoices.GetItems;
+using AmirFix.Application.Features.SalesInvoices.GetPerformanceReport;
 using AmirFix.Application.Features.SalesInvoices.RemoveItem;
 using AmirFix.Application.Features.SalesInvoices.UpdateItem;
 using MediatR;
@@ -23,6 +24,14 @@ public sealed class SalesInvoicesController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         => Ok(await _sender.Send(new GetAllSalesInvoicesQuery(), cancellationToken));
+
+    [HttpGet("report/performance")]
+    public async Task<IActionResult> GetPerformanceReport(
+        [FromQuery] DateTime? fromDate,
+        [FromQuery] DateTime? toDate,
+        CancellationToken cancellationToken)
+        => Ok(await _sender.Send(
+            new GetSalesPerformanceReportQuery(fromDate, toDate), cancellationToken));
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
