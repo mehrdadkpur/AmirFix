@@ -86,13 +86,6 @@ public sealed class CreateAndApplyStockAdjustmentHandler
             stock.Decrease(request.Quantity);
         }
 
-        var adjustment = StockAdjustment.Create(
-            request.WarehouseId,
-            request.ProductId,
-            request.Quantity,
-            request.IsIncrease,
-            request.Reason);
-
         await _adjustments.AddAsync(adjustment, cancellationToken);
 
         var transactionType = request.IsIncrease
