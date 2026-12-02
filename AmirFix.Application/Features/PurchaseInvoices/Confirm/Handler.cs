@@ -10,6 +10,7 @@ namespace AmirFix.Application.Features.PurchaseInvoices.Confirm;
 public sealed class ConfirmPurchaseInvoiceHandler
     : IRequestHandler<ConfirmPurchaseInvoiceCommand>
 {
+    private readonly IInventoryCostingService _costing;
     private readonly IPurchaseInvoiceRepository _invoices;
     private readonly IPurchaseInvoiceItemRepository _items;
     private readonly IStockRepository _stocks;
@@ -23,6 +24,7 @@ public sealed class ConfirmPurchaseInvoiceHandler
         IStockRepository stocks,
         IInventoryTransactionRepository transactions,
         IPayableRepository payables,
+        IInventoryCostingService costing,
         IUnitOfWork unitOfWork)
     {
         _invoices = invoices;
@@ -30,6 +32,7 @@ public sealed class ConfirmPurchaseInvoiceHandler
         _stocks = stocks;
         _transactions = transactions;
         _payables = payables;
+        _costing = costing;
         _unitOfWork = unitOfWork;
     }
 
@@ -75,6 +78,9 @@ public sealed class ConfirmPurchaseInvoiceHandler
                 invoice.Id);
 
             await _transactions.AddAsync(transaction, cancellationToken);
+            var unitCost = line.TotalAmount / line.Quantity;
+            await _costing.ReceiveAsync(invoice.WarehouseId, line.ProductId, line.Quantity,
+                unitCost, "PurchaseInvoice", line.Id, cancellationToken);
         }
 
         await _payables.AddAsync(
