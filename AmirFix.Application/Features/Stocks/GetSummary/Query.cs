@@ -14,6 +14,7 @@ public sealed record StockAlertItemDto(
     decimal SuggestedReplenishmentQuantity,
     decimal CurrentPurchasePrice,
     decimal EstimatedStockValue,
+    decimal FifoStockValue,
     bool IsOutOfStock);
 
 public sealed record StockSummaryDto(
@@ -22,6 +23,7 @@ public sealed record StockSummaryDto(
     int OutOfStockCount,
     decimal TotalQuantity,
     decimal EstimatedInventoryValue,
+    decimal FifoInventoryValue,
     IReadOnlyList<StockAlertItemDto> Alerts);
 
 public sealed record GetStockSummaryQuery : IRequest<StockSummaryDto>;
