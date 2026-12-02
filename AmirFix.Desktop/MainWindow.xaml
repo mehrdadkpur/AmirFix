@@ -461,6 +461,9 @@
                                         <Border Background="#F1EFFB" CornerRadius="8" Padding="9" Margin="2">
                                             <StackPanel><TextBlock Text="تعداد کالای فروخته‌شده" FontSize="10" Foreground="#6C5B9B"/><TextBlock x:Name="SalesReportQuantityText" Text="—" FontWeight="Bold" Foreground="#58468C" Margin="0,4,0,0"/></StackPanel>
                                         </Border>
+                                        <Border Background="#FFF1EF" CornerRadius="8" Padding="9" Margin="2">
+                                            <StackPanel><TextBlock Text="تخفیف اقلام" FontSize="10" Foreground="#A34D3E"/><TextBlock x:Name="SalesReportDiscountText" Text="—" FontWeight="Bold" Foreground="#A34D3E" Margin="0,4,0,0"/></StackPanel>
+                                        </Border>
                                     </UniformGrid>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
