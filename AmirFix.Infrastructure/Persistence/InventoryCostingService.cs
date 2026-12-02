@@ -21,9 +21,11 @@ public sealed class InventoryCostingService : IInventoryCostingService
         decimal quantity, string consumerType, Guid consumerId, CancellationToken cancellationToken)
     {
         if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
-        var layers = await _db.InventoryCostLayers
+        var layers = (await _db.InventoryCostLayers
             .Where(x => x.WarehouseId == warehouseId && x.ProductId == productId && x.RemainingQuantity > 0)
-            .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+            .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).ToListAsync(cancellationToken))
+            .Where(x => x.RemainingQuantity > 0)
+            .ToList();
         var available = layers.Sum(x => x.RemainingQuantity);
         if (available < quantity)
             throw new InvalidOperationException($"FIFO cost layers are insufficient for product {productId} in warehouse {warehouseId}. Layer quantity: {available}, requested: {quantity}.");
